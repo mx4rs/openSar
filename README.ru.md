@@ -8,6 +8,10 @@
 
 **[⬇ Скачать sar-control.zip · v0.1.15](https://github.com/mx4rs/openSar/releases/download/v0.1.15/sar-control.zip)**　 · 　**[Оставить отзыв](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)**
 
+**[Дорожная карта](ROADMAP.ru.md)**　 · 　**[Инструкция для отрядов](docs/TEAM-TESTING.ru.md)**
+
+[![OpenSAR CI](https://github.com/mx4rs/openSar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mx4rs/openSar/actions/workflows/ci.yml)
+
 </div>
 
 > [!WARNING]
@@ -40,7 +44,11 @@
 
 *На снимках показана версия 0.1.14. Все данные вымышлены. Нажмите на снимок, чтобы увеличить его.*
 
-## Попробуйте передать смену
+## Протестируйте OpenSAR вдвоём
+
+Сможет ли сменщик без подсказок определить, какая группа ещё на маршруте? Проведите короткое учебное дежурство. Можно участвовать и без своего ИТ-специалиста. Используйте отдельный тестовый сайт и вымышленные данные.
+
+**[Инструкция для отрядов](docs/TEAM-TESTING.ru.md)** · [Отчёт об учебной проверке](https://github.com/mx4rs/openSar/issues/new?template=drill-ru.yml)
 
 1. **На горячей линии** создайте вымышленную заявку, запишите результат звонка и назначьте ответственного.
 2. **В штабе** откройте поиск по заявке. Зарегистрируйте добровольцев, соберите две группы и выдайте каждой задачу.

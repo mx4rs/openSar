@@ -8,6 +8,10 @@
 
 **[⬇ sar-control.zip жүктеп алу · v0.1.15](https://github.com/mx4rs/openSar/releases/download/v0.1.15/sar-control.zip)**　 · 　**[Пікір қалдыру](https://github.com/mx4rs/openSar/issues/new?template=feedback-kk.yml)**
 
+**[Жол картасы](ROADMAP.kk.md)**　 · 　**[Жасақтарға арналған сынақ нұсқаулығы](docs/TEAM-TESTING.kk.md)**
+
+[![OpenSAR CI](https://github.com/mx4rs/openSar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mx4rs/openSar/actions/workflows/ci.yml)
+
 </div>
 
 > [!WARNING]
@@ -40,7 +44,11 @@
 
 *Суреттерде OpenSAR 0.1.15 нұсқасы көрсетілген. Барлық деректер ойдан шығарылған. Үлкейту үшін суретті басыңыз.*
 
-## Кезекшілікті тапсырып көріңіз
+## Жасақпен бірге сынап көріңіз
+
+Келесі үйлестіруші қай топтың әлі бағытта екенін көмексіз анықтай ала ма? Кезекшілікті бөлек сынақ сайтында тек ойдан шығарылған деректермен тапсырып көріңіз.
+
+**[Жасақтарға арналған сынақ нұсқаулығы](docs/TEAM-TESTING.kk.md)** · [Жаттығу туралы есеп](https://github.com/mx4rs/openSar/issues/new?template=drill-kk.yml)
 
 1. **Өтінім қабылдау кезінде** ойдан шығарылған оқиға бойынша өтінім жасаңыз. Қоңырау нәтижесін жазып, келесі әрекетке жауапты адамды белгілеңіз.
 2. **Штабта** өтінім бойынша іздеуді бастаңыз. Еріктілерді тіркеп, екі топ құрыңыз. Әр топқа тапсырма беріп, шығу уақытын тіркеңіз.

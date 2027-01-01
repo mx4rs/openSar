@@ -8,6 +8,10 @@
 
 **[⬇ Download sar-control.zip · v0.1.15](https://github.com/mx4rs/openSar/releases/download/v0.1.15/sar-control.zip)**　 · 　**[Share feedback](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)**
 
+**[Roadmap](ROADMAP.md)**　 · 　**[Team testing guide](docs/TEAM-TESTING.md)**
+
+[![OpenSAR CI](https://github.com/mx4rs/openSar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mx4rs/openSar/actions/workflows/ci.yml)
+
 </div>
 
 > [!WARNING]
@@ -40,7 +44,11 @@ A coordinator logs a report and opens a search. The incoming shift can see which
 
 *Screenshots show OpenSAR 0.1.14 with fictional data. Select an image to enlarge it.*
 
-## Try a handover
+## Test OpenSAR with your team
+
+Can the next coordinator tell which group is still out without asking you? Try this short handover exercise with a teammate. You can participate even if you have no IT staff. Use a separate test site and fictional data only.
+
+**[Team testing guide](docs/TEAM-TESTING.md)** · [Report a team drill](https://github.com/mx4rs/openSar/issues/new?template=drill-en.yml)
 
 1. **At intake**, create a fictional report. Record a call and decide who should follow up.
 2. **At headquarters**, convert the report into a search. Register volunteers, form two groups and assign a task to each.

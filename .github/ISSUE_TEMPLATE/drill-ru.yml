@@ -1,0 +1,33 @@
+name: "Отчёт об учебной проверке"
+description: "Поделитесь результатом учебной передачи смены."
+title: "[Drill] "
+body:
+  - type: markdown
+    attributes:
+      value: "Отчёт публичный. Только вымышленные примеры, без личных данных и журналов. Для сообщений о безопасности см. [SECURITY.md](https://github.com/mx4rs/openSar/blob/main/SECURITY.md)"
+  - type: input
+    id: setup
+    attributes:
+      label: "Версия плагина, язык, устройство и помощь при установке"
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: "Роли и выполненные шаги"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Ожидаемый и фактический результат, потребовалась ли помощь"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: "Что улучшить в первую очередь?"
+  - type: textarea
+    id: retest
+    attributes:
+      label: "Версия и результат повторного теста, если он был"

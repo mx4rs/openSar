@@ -8,6 +8,10 @@
 
 **[⬇ Завантажити sar-control.zip · v0.1.15](https://github.com/mx4rs/openSar/releases/download/v0.1.15/sar-control.zip)**　 · 　**[Залишити відгук](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)**
 
+**[Дорожня карта](ROADMAP.uk.md)**　 · 　**[Інструкція для загонів](docs/TEAM-TESTING.uk.md)**
+
+[![OpenSAR CI](https://github.com/mx4rs/openSar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mx4rs/openSar/actions/workflows/ci.yml)
+
 </div>
 
 > [!WARNING]
@@ -40,7 +44,11 @@
 
 *На знімках екрана показано OpenSAR 0.1.15 із вигаданими даними. Натисніть на зображення, щоб збільшити його.*
 
-## Спробуйте передати зміну
+## Тестування із загоном
+
+Чи зможе наступний координатор без підказок визначити, яка група ще на маршруті? Спробуйте передати зміну на окремому тестовому сайті з вигаданими даними.
+
+**[Інструкція для загонів](docs/TEAM-TESTING.uk.md)** · [Звіт про навчання](https://github.com/mx4rs/openSar/issues/new?template=drill-uk.yml)
 
 1. **На гарячій лінії** створіть вигадану заявку. Запишіть результат дзвінка й визначте, хто відповідатиме за наступну дію.
 2. **У штабі** відкрийте пошук за заявкою. Зареєструйте волонтерів, сформуйте дві групи й призначте кожній завдання. Зафіксуйте вихід однієї групи.
