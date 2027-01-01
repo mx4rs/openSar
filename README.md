@@ -2,11 +2,11 @@
 
 <div align="center">
 
-**English** · [Русский](README.ru.md)　 | 　[Releases](https://github.com/mx4rs/openSar/releases)　 · 　[Issues](https://github.com/mx4rs/openSar/issues)　 · 　[Security](SECURITY.md)
+**English** · [Русский](README.ru.md) · [Қазақша](README.kk.md)　 | 　[Releases](https://github.com/mx4rs/openSar/releases)　 · 　[Issues](https://github.com/mx4rs/openSar/issues)　 · 　[Security](SECURITY.md)
 
 **A self-hosted WordPress workspace for volunteer search and rescue teams.**
 
-**[⬇ Download sar-control.zip · v0.1.14](https://github.com/mx4rs/openSar/releases/download/v0.1.14/sar-control.zip)**　 · 　**[Share feedback](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)**
+**[⬇ Download sar-control.zip · v0.1.15](https://github.com/mx4rs/openSar/releases/download/v0.1.15/sar-control.zip)**　 · 　**[Share feedback](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)**
 
 </div>
 
@@ -40,16 +40,16 @@ A coordinator logs a report and opens a search. The incoming shift can see which
 2. **At headquarters**, convert the report into a search. Register volunteers, form two groups and assign a task to each.
 3. **At shift change**, ask a teammate to identify the group still out and record its return. Which details did they have to ask you for?
 
-**[Send your observations](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)** in English, Russian or Ukrainian. Include your device, role and plugin version. Report security concerns [privately](SECURITY.md).
+**[Send your observations](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)** in English, Russian, Ukrainian or Kazakh. Include your device, role and plugin version. Report security concerns [privately](SECURITY.md).
 
 ## Install on an isolated test site
 
 1. Use WordPress 6.6+ and PHP 8.1+ with mbstring and Fileinfo. Enable HTTPS outside localhost. See [tested environments and limits](TESTING.md).
-2. **[⬇ Download sar-control.zip · v0.1.14](https://github.com/mx4rs/openSar/releases/download/v0.1.14/sar-control.zip)** · [Release notes](https://github.com/mx4rs/openSar/releases/tag/v0.1.14). Choose the plugin ZIP. GitHub source snapshots have a different layout.
+2. **[⬇ Download sar-control.zip · v0.1.15](https://github.com/mx4rs/openSar/releases/download/v0.1.15/sar-control.zip)** · [Release notes](https://github.com/mx4rs/openSar/releases/tag/v0.1.15). Choose the plugin ZIP. GitHub source snapshots have a different layout.
 3. Choose **Plugins → Add Plugin → Upload Plugin**, select the ZIP, install and activate. The plugin remains at `wp-content/plugins/sar-control/sar-control.php`.
 4. In **SAR Control**, assign the first administrator. Add a test region in **Regions**. Create individual WordPress accounts with minimal site privileges. In **Users and permissions**, find a member, choose a role and narrow its scope to a region, search or task where appropriate. A global role spans the team.
 5. Choose **Open workspace** or add `?sar_control=1` to the site home URL. Use **Reports → New report** to enter a fictional case. Open it and choose **Create search**. Register participants, create a group, assign a task and verify return with your team.
-6. English is the default for every account regardless of WordPress language. Choose **Interface language → English / Русский / Українська → Save language** by your name or under **More** on mobile. Administrators can also use **SAR Control → My profile**. Save your work first. The workspace reloads. The choice applies to your account only, without language packs. Existing user content stays unchanged.
+6. English is the default for every account regardless of WordPress language. Choose **Interface language → English / Русский / Українська / Қазақша → Save language** by your name or under **More** on mobile. Administrators can also use **SAR Control → My profile**. Save your work first. The workspace reloads. The choice applies to your account only, without language packs. Existing user content stays unchanged.
 
 ## Storage and upgrades
 

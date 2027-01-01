@@ -1,7 +1,11 @@
 /* Scope selection for the existing role-assignment form. */
 (() => {
     'use strict';
-  const sarText = (en, ru, uk) => ({en, ru, uk})[SARAdmin.language] ?? en;
+  const sarText = (en, ru, uk, kk) => {
+    const locale = SARAdmin;
+    if (locale.language === 'kk') return kk ?? locale.kk?.[en] ?? en;
+    return locale.language === 'ru' ? ru : locale.language === 'uk' ? uk : en;
+  };
     const type = document.querySelector('select[name="scope_type"]');
     const original = document.querySelector('input[name="scope_id"]');
     if (!type || !original) return;

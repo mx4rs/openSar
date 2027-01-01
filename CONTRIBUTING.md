@@ -20,6 +20,6 @@ For releases, review the allowlist, inspect all changed files for sensitive data
 
 ## Interface languages / Языки интерфейса
 
-Follow [AGENTS.md](AGENTS.md). Ship every interface change in English, Russian and Ukrainian together. Run `python scripts/check_languages.py` and test the affected screens for every role in all three languages.
+Follow [AGENTS.md](AGENTS.md). Ship every interface change in English, Russian, Ukrainian and Kazakh together. Run `python scripts/check_languages.py` and test the affected screens for every role in all four languages.
 
-Каждое изменение интерфейса выпускается сразу на английском, русском и украинском языках. Запустите проверку переводов и проверьте затронутые экраны во всех ролях на каждом языке.
+Каждое изменение интерфейса выпускается сразу на английском, русском, украинском и казахском языках. Запустите проверку переводов и проверьте затронутые экраны во всех ролях на каждом языке.

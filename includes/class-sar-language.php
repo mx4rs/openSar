@@ -8,11 +8,25 @@ final class SAR_Language {
         'en' => 'English',
         'ru' => 'Русский',
         'uk' => 'Українська',
+        'kk' => 'Қазақша',
     );
 
     public static function current() {
         $value = get_user_meta( get_current_user_id(), self::KEY, true );
         return is_string( $value ) && isset( self::LANGUAGES[ $value ] ) ? $value : 'en';
+    }
+
+    /** Load only the requested surface for Kazakh users. */
+    public static function catalog( $surface ) {
+        if ( 'kk' !== self::current() ) {
+            return array();
+        }
+        static $catalog = null;
+        if ( null === $catalog ) {
+            $file = SAR_CONTROL_PATH . 'languages/kk.json';
+            $catalog = is_readable( $file ) ? json_decode( file_get_contents( $file ), true ) : array();
+        }
+        return $catalog[ $surface ] ?? array();
     }
 
     public static function form( $profile = false ) {
@@ -60,6 +74,7 @@ function sar_control_text( $english, $russian, $ukrainian ) {
     return match ( SAR_Language::current() ) {
         'ru' => $russian,
         'uk' => $ukrainian,
+        'kk' => SAR_Language::catalog( 'php' )[ $english ] ?? $english,
         default => $english,
     };
 }

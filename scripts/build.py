@@ -9,7 +9,7 @@ slug = 'sar-control'
 modules = """access admin-ui administration applications calls commands control
 details equipment files information interface language notifications operations
 orientations permissions personnel searches staff""".split()
-files = ['sar-control.php', 'readme.txt', 'LICENSE']
+files = ['sar-control.php', 'readme.txt', 'LICENSE', 'languages/kk.json']
 files += [f'includes/class-sar-{name}.php' for name in modules]
 files += [f'assets/{name}.{ext}' for name in ['admin', 'app'] for ext in ['js', 'css']]
 

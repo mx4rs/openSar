@@ -62,7 +62,7 @@ final class SAR_Admin_UI {
         if ( 'toplevel_page_sar-control' === $hook ) { wp_enqueue_style( 'sar-control-admin', SAR_CONTROL_URL . 'assets/admin.css', array(), SAR_CONTROL_VERSION ); }
         if ( 'toplevel_page_sar-control' === $hook ) {
             wp_enqueue_script( 'sar-control-admin', SAR_CONTROL_URL . 'assets/admin.js', array(), SAR_CONTROL_VERSION, true );
-            wp_localize_script( 'sar-control-admin', 'SARAdmin', array( 'language' => SAR_Language::current(), 'rest' => rest_url( 'sar-control/v1/' ), 'nonce' => wp_create_nonce( 'wp_rest' ) ) );
+            wp_localize_script( 'sar-control-admin', 'SARAdmin', array( 'language' => SAR_Language::current(), 'kk' => SAR_Language::catalog( 'admin' ), 'rest' => rest_url( 'sar-control/v1/' ), 'nonce' => wp_create_nonce( 'wp_rest' ) ) );
         }
     }
 

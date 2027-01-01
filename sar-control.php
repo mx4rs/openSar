@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SAR Control
  * Description: OpenSAR — private workspace for volunteer search and rescue teams.
- * Version: 0.1.14
+ * Version: 0.1.15
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Text Domain: sar-control
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SAR_CONTROL_VERSION', '0.1.14' );
+define( 'SAR_CONTROL_VERSION', '0.1.15' );
 define( 'SAR_CONTROL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SAR_CONTROL_URL', plugin_dir_url( __FILE__ ) );
 

@@ -1,0 +1,25 @@
+name: "OpenSAR · Қазақша пікір"
+description: "Сынақ нәтижесін, қиындықты немесе ұсынысты жазыңыз."
+title: "[Пікір] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Пікіріңізді барлығы көре алады.** Тек ойдан шығарылған мысалдарды қолданыңыз. Адамдардың аты-жөнін, телефондарын, координаттарды, құпиясөздерді және нақты іздеу материалдарын жарияламаңыз.
+        Қауіпсіздік мәселелері туралы [жеке арна арқылы хабарлаңыз](https://github.com/mx4rs/openSar/blob/main/SECURITY.md).
+  - type: input
+    id: setup
+    attributes:
+      label: "Нұсқа және құрылғы"
+      placeholder: "OpenSAR · WordPress · PHP · браузер · компьютер немесе телефон"
+  - type: textarea
+    id: experience
+    attributes:
+      label: "Нені тексердіңіз?"
+      description: "Не сәтті болды? Қандай қиындыққа тап болдыңыз?"
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Нені жақсартуды ұсынасыз?"

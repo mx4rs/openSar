@@ -17,7 +17,7 @@ final class SAR_Interface {
         }
         if ( ! current_user_can( 'sar_access' ) ) { wp_die( esc_html__( sar_control_text( 'Access denied to SAR Control.', 'Нет доступа к SAR Control.', 'Немає доступу до SAR Control.' ), 'sar-control' ), '', array( 'response' => 403 ) ); }
         SAR_Language::handle();
-        $config = array( 'language' => SAR_Language::current(), 'api' => esc_url_raw( rest_url( 'sar-control/v1/' ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'logout' => wp_logout_url( home_url( '/' ) ), 'login' => wp_login_url( add_query_arg( 'sar_control', '1', home_url( '/' ) ) ) );
+        $config = array( 'language' => SAR_Language::current(), 'kk' => SAR_Language::catalog( 'app' ), 'api' => esc_url_raw( rest_url( 'sar-control/v1/' ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'logout' => wp_logout_url( home_url( '/' ) ), 'login' => wp_login_url( add_query_arg( 'sar_control', '1', home_url( '/' ) ) ) );
         header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
         ?><!doctype html>
 <html <?php echo 'lang="' . esc_attr( SAR_Language::current() ) . '"'; ?>><head><meta charset="<?php echo esc_attr( get_bloginfo( 'charset' ) ); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SAR Control</title><link rel="stylesheet" href="<?php echo esc_url( SAR_CONTROL_URL . 'assets/app.css?ver=' . SAR_CONTROL_VERSION ); ?>"></head>
