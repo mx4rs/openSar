@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**English** · [Русский](README.ru.md) · [Қазақша](README.kk.md)　 | 　[Releases](https://github.com/mx4rs/openSar/releases)　 · 　[Issues](https://github.com/mx4rs/openSar/issues)　 · 　[Security](SECURITY.md)
+**English** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Қазақша](README.kk.md)　 | 　[Releases](https://github.com/mx4rs/openSar/releases)　 · 　[Issues](https://github.com/mx4rs/openSar/issues)　 · 　[Security](SECURITY.md)
 
 **A self-hosted WordPress workspace for volunteer search and rescue teams.**
 
@@ -14,6 +14,12 @@
 > **OpenSAR is in development and testing.** Use a separate test site and fictional data only. Do not rely on this build to coordinate a real search, dispatch volunteers or track their safety.
 >
 > **Everyone is welcome to test.** Try a practice handover and [tell us where you got stuck](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml). Public issues must never contain real names, phone numbers, coordinates or case files.
+
+## Why we build OpenSAR
+
+**We believe even the smallest search and rescue team should have access to tools that help them coordinate.** Volunteers help families find missing loved ones. Even a team of just a few people needs to know who took the first call, which areas have been checked and which groups are still out.
+
+That’s why we’re building OpenSAR as a WordPress plugin. Our goal is for anyone who can install and configure WordPress to set up OpenSAR for their own team. The plugin uses the site’s database and user accounts. A volunteer can upload the ZIP and assign roles from the dashboard. This reduces the need for specialist IT support and eliminates the need for a separate application server.
 
 ## From the first call to the last group back
 
