@@ -58,7 +58,11 @@ final class SAR_Commands {
         if ( ! self::active() || self::$context['request'] !== $request || ! self::$context['stored'] ) { return null; }
         self::$context['replayed'] = true;
         $row = self::$context['stored'];
-        $response = new WP_REST_Response( json_decode( $row['result_body'], true ), (int) $row['result_status'] );
+        $plain = SAR_Vault::open( $row['result_body'], $row['user_id'] . ':' . $row['request_key'] );
+        if ( false === $plain ) { return self::database_error(); }
+        $decoded = json_decode( $plain, true );
+        if ( json_last_error() ) { return self::database_error(); }
+        $response = new WP_REST_Response( $decoded, (int) $row['result_status'] );
         $response->header( 'Idempotency-Replayed', 'true' );
         return $response;
     }
@@ -156,7 +160,7 @@ final class SAR_Commands {
                 return self::$context['replayed'] ? $response : self::database_error();
             }
             if ( '' !== $key ) {
-                $body = wp_json_encode( $response->get_data() );
+                $body = SAR_Vault::seal( wp_json_encode( $response->get_data() ), $user . ':' . $key );
                 if ( false === $body || 1 !== $wpdb->insert( $table, array(
                     'user_id' => $user, 'request_key' => $key, 'request_hash' => $hash,
                     'result_status' => $response->get_status(), 'result_body' => $body,

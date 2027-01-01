@@ -7,6 +7,7 @@
   };
   const root = document.getElementById("app");
   const config = window.sarConfig;
+  const draftTTL = (config.draft ?? 1440) * 60000;
   const state = { me: null, section: "home", message: "", page: 1 };
   let accessClosed = false;
   let checkingAccess = false;
@@ -22,22 +23,45 @@
       if (key && key.startsWith('sar-control:')) sessionStorage.removeItem(key);
     }
   }
+  let lastInput = Date.now(), active = true;
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('sar-control-lock') : null;
+  const locked = sarText('Session locked. Sign in again.', 'Сеанс заблокирован. Войдите снова.', 'Сеанс заблоковано. Увійдіть знову.');
+  if (channel) channel.onmessage = ({data}) => {
+    if (data === 'logout') closeAccess(locked);
+    if (data === 'active' && !accessClosed) lastInput = Date.now();
+  };
+  function checkIdle() {
+    if (!accessClosed && config.idle && Date.now() - lastInput >= config.idle * 60000) {
+      channel?.postMessage('logout');
+      closeAccess(locked);
+      if (navigator.onLine) location.replace(config.logout.replace(/&amp;/g, '&'));
+    }
+  }
+  for (const event of ['pointerdown','keydown','input']) window.addEventListener(event, () => {
+    checkIdle();
+    if (accessClosed) return;
+    lastInput = Date.now();
+    active = true;
+    channel?.postMessage('active');
+  }, true);
+  window.setInterval(checkIdle, 1000);
+  window.addEventListener('pageshow', checkIdle);
   function purgeExpiredDrafts() {
-    try { for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(!key || !(key.startsWith('sar-control:application:')||key.startsWith('sar-control:draft:')))continue;let draft;try{draft=JSON.parse(sessionStorage.getItem(key));}catch(_){draft=null;}if(!draft||!Number.isFinite(draft.savedAt)||draft.savedAt>Date.now()||Date.now()-draft.savedAt>86400000)sessionStorage.removeItem(key);} }catch(_){}
+    try { for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(!key || !(key.startsWith('sar-control:application:')||key.startsWith('sar-control:draft:')))continue;let draft;try{draft=JSON.parse(sessionStorage.getItem(key));}catch(_){draft=null;}if(!draftTTL||!draft||!Number.isFinite(draft.savedAt)||draft.savedAt>Date.now()||Date.now()-draft.savedAt>draftTTL)sessionStorage.removeItem(key);} }catch(_){}
   }
   const applicationDraftKey = () => `sar-control:application:${state.me.id}`;
   function readApplicationDraft() {
     try {
       const draft = JSON.parse(sessionStorage.getItem(applicationDraftKey()) || 'null');
       if (!draft) return null;
-      if (draft.user !== state.me.id || draft.bindings !== JSON.stringify(state.me.role_bindings) || !Number.isFinite(draft.savedAt) || Date.now() - draft.savedAt > 86400000 || draft.savedAt > Date.now()) { sessionStorage.removeItem(applicationDraftKey()); return null; }
+      if (draft.user !== state.me.id || draft.bindings !== JSON.stringify(state.me.role_bindings) || !Number.isFinite(draft.savedAt) || Date.now() - draft.savedAt > draftTTL || draft.savedAt > Date.now()) { sessionStorage.removeItem(applicationDraftKey()); return null; }
       return draft;
     } catch (_) { return null; }
   }
   function draftKey(formId) { return `sar-control:draft:${state.me.id}:${formId}`; }
   function readDraft(formId) {
     try { const key=draftKey(formId), draft=JSON.parse(sessionStorage.getItem(key)||'null'); if (!draft) return null;
-      if (draft.user!==state.me.id || draft.bindings!==JSON.stringify(state.me.role_bindings) || !Number.isFinite(draft.savedAt) || Date.now()-draft.savedAt>86400000 || draft.savedAt>Date.now()) { sessionStorage.removeItem(key); return null; } return draft;
+      if (draft.user!==state.me.id || draft.bindings!==JSON.stringify(state.me.role_bindings) || !Number.isFinite(draft.savedAt) || Date.now()-draft.savedAt>draftTTL || draft.savedAt>Date.now()) { sessionStorage.removeItem(key); return null; } return draft;
     } catch (_) { return null; }
   }
   function draftForm(form, formId, label, build, send, done) {
@@ -46,7 +70,7 @@
     const submit=el('button',uncertain?sarText('Retry submission', 'Повторить отправку', 'Надіслати повторно'):label,'primary'); submit.type='submit'; form.append(submit);
     const controls=()=>Array.from(form.querySelectorAll('input,textarea,select'));
     const freeze=()=>controls().forEach(control=>{control.disabled=uncertain;});
-    const save=values=>{try {sessionStorage.setItem(draftKey(formId),JSON.stringify({user:state.me.id,bindings:JSON.stringify(state.me.role_bindings),savedAt:Date.now(),values,key:draft?.key||null,payload:draft?.payload||null,uncertain})); return true;}catch(_){status.textContent=sarText('Could not save draft in this tab.', 'Черновик не удалось сохранить в этой вкладке.', 'Не вдалося зберегти чернетку в цій вкладці.');return false;}};
+    const save=values=>{try {if (!draftTTL) return true; sessionStorage.setItem(draftKey(formId),JSON.stringify({user:state.me.id,bindings:JSON.stringify(state.me.role_bindings),savedAt:Date.now(),values,key:draft?.key||null,payload:draft?.payload||null,uncertain})); return true;}catch(_){status.textContent=sarText('Could not save draft in this tab.', 'Черновик не удалось сохранить в этой вкладке.', 'Не вдалося зберегти чернетку в цій вкладці.');return false;}};
     if(draft?.values){controls().forEach(control=>{if(Object.hasOwn(draft.values,control.name))control.value=draft.values[control.name];});freeze();}
     form.addEventListener('input',()=>{if(!uncertain)save(Object.fromEntries(new FormData(form)));});
     form.addEventListener('change',()=>{if(!uncertain)save(Object.fromEntries(new FormData(form)));});
@@ -131,10 +155,10 @@
     if (accessClosed) throw new Error(sarText('Access denied. Sign in again.', 'Доступ закрыт. Войдите повторно.', 'Доступ закрито. Увійдіть знову.'));
     const modifying = options.method && options.method.toUpperCase() !== 'GET'; if(modifying){sendingState=sarText('Sending…', 'Отправляется…', 'Надсилання…');paintSending();}
     const controller=new AbortController(), timer=window.setTimeout(()=>controller.abort(),20000);
-    let response; try { response = await fetch(config.api + (config.api.includes('?') ? path.replace('?', '&') : path), { credentials: "same-origin", cache: "no-store", ...options, signal:options.signal||controller.signal, headers: { "X-WP-Nonce": config.nonce, ...(options.body && !(options.body instanceof FormData) ? { "Content-Type": "application/json" } : {}), ...options.headers } }); serverConnection='connected'; paintConnection(); } catch (error) { window.clearTimeout(timer); serverConnection='failed'; paintConnection(); if(modifying){sendingState=sarText('Submission outcome unknown.', 'Результат отправки неизвестен.', 'Результат надсилання невідомий.');paintSending();} throw new Error(sarText('Could not reach the server.', 'Не удалось связаться с сервером.', 'Не вдалося зв’язатися із сервером.')); }
+    let response; try { response = await fetch(config.api + (config.api.includes('?') ? path.replace('?', '&') : path), { credentials: "same-origin", cache: "no-store", ...options, signal:options.signal||controller.signal, headers: { "X-WP-Nonce": config.nonce, "X-SAR-Active": active ? "1" : "0", ...(options.body && !(options.body instanceof FormData) ? { "Content-Type": "application/json" } : {}), ...options.headers } }); active=false; serverConnection='connected'; paintConnection(); } catch (error) { window.clearTimeout(timer); serverConnection='failed'; paintConnection(); if(modifying){sendingState=sarText('Submission outcome unknown.', 'Результат отправки неизвестен.', 'Результат надсилання невідомий.');paintSending();} throw new Error(sarText('Could not reach the server.', 'Не удалось связаться с сервером.', 'Не вдалося зв’язатися із сервером.')); }
     let result; try { result=await response.json(); } catch (_) { if(response.ok){serverConnection='failed';paintConnection();if(modifying){sendingState=sarText('Submission outcome unknown.', 'Результат отправки неизвестен.', 'Результат надсилання невідомий.');paintSending();}throw new Error(sarText('Could not read the server response.', 'Не удалось прочитать ответ сервера.', 'Не вдалося прочитати відповідь сервера.'));} result={}; } finally {window.clearTimeout(timer);}
     if(modifying){sendingState=response.ok?sarText('Saved.', 'Сохранено.', 'Збережено.'):response.status>=500?sarText('Submission outcome unknown.', 'Результат отправки неизвестен.', 'Результат надсилання невідомий.'):sarText('Submission failed.', 'Не удалось отправить.', 'Не вдалося надіслати.');paintSending();}
-    if (!response.ok) { const error = new Error(result.message || sarText("Request failed.", "Не удалось выполнить запрос.", "Не вдалося виконати запит.")); error.status = response.status; error.code = result.code; if (result.code === 'sar_access_suspended') closeAccess(sarText('Access suspended. Sign in again.', 'Доступ приостановлен. Войдите повторно.', 'Доступ призупинено. Увійдіть знову.')); else if (['rest_cookie_invalid_nonce','rest_not_logged_in'].includes(result.code) || response.status === 401) closeAccess(sarText('Session expired. Sign in again to restore draft.', 'Сессия завершена. Войдите повторно, чтобы восстановить черновик.', 'Сеанс завершено. Увійдіть знову, щоб відновити чернетку.'), true); throw error; }
+    if (!response.ok) { const error = new Error(result.message || sarText("Request failed.", "Не удалось выполнить запрос.", "Не вдалося виконати запит.")); error.status = response.status; error.code = result.code; if (result.code === 'sar_access_suspended') closeAccess(sarText('Access suspended. Sign in again.', 'Доступ приостановлен. Войдите повторно.', 'Доступ призупинено. Увійдіть знову.')); else if (response.status === 401 || result.code === 'rest_cookie_invalid_nonce') closeAccess(locked); throw error; }
     if (accessClosed) throw new Error(sarText('Access denied.', 'Доступ закрыт.', 'Доступ закрито.'));
     return result;
   }
@@ -163,7 +187,7 @@
     const top = el('div',null,'sheet-header'), title = el('h2',sarText('More', 'Ещё', 'Ще')), close = button('×', () => setOpen(false), 'sheet-close'); close.setAttribute('aria-label',sarText('Close menu', 'Закрыть меню', 'Закрити меню')); top.append(title,close); sheet.append(top);
     const content = el('div',null,'sheet-content'); content.append(el('p',state.me.display_name,'sheet-profile'),el('h3',sarText('Sections', 'Разделы', 'Розділи')));
     links.filter(([key]) => ['applications','equipment','volunteers'].includes(key)).forEach(([key,label]) => { const item = button(label,()=>{setOpen(false);go(key);},'sheet-item'); item.append(el('span','›')); content.append(item); });
-    const logout = el('a',sarText('Sign out', 'Выйти', 'Вийти'),'sheet-item sheet-logout'); logout.href=config.logout.replace(/&amp;/g, '&'); logout.addEventListener('click',()=>{try{clearSARDrafts();}catch(_){}}); content.append(languageSettings(), logout); sheet.append(content);
+    const logout = el('a',sarText('Sign out', 'Выйти', 'Вийти'),'sheet-item sheet-logout'); logout.href=config.logout.replace(/&amp;/g, '&'); logout.addEventListener('click',()=>{channel?.postMessage('logout');try{clearSARDrafts();}catch(_){}}); content.append(languageSettings(), logout); sheet.append(content);
     let trigger;
     function setOpen(open) { sheet.hidden=!open; backdrop.hidden=!open; trigger.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('sheet-open',open); if(open) close.focus(); else trigger.focus(); }
     backdrop.addEventListener('click',()=>setOpen(false)); sheet.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
@@ -191,7 +215,7 @@
       const item = button(label, () => { state.section = key; state.page = 1; state.message = ""; void showSection(); }, "");
       if (state.section === key) item.setAttribute("aria-current", "page"); nav.append(item);
     });
-    const account = el("div", state.me.display_name, "account"), logout = el("a", sarText("Sign out", "Выйти", "Вийти")); logout.href = config.logout.replace(/&amp;/g, '&'); logout.addEventListener('click',()=>{try{clearSARDrafts();}catch(_){}}); account.append(languageSettings(), logout); sidebar.append(nav, account);
+    const account = el("div", state.me.display_name, "account"), logout = el("a", sarText("Sign out", "Выйти", "Вийти")); logout.href = config.logout.replace(/&amp;/g, '&'); logout.addEventListener('click',()=>{channel?.postMessage('logout');try{clearSARDrafts();}catch(_){}}); account.append(languageSettings(), logout); sidebar.append(nav, account);
     const head = el("div", null, "heading"), left = el("div"), connection=el('small',connectionLabel(),'muted'), sending=el('p',sendingState,'muted'); connection.setAttribute('data-sar-connection',''); connection.setAttribute('role','status'); sending.setAttribute('data-sar-sending',''); sending.setAttribute('aria-live','polite'); left.append(el("h1", title), el("div", subtitle, "muted"),connection,sending); head.append(left); main.append(head);
     if (state.message) { const msg = el("p", state.message, "notice"); msg.setAttribute("role", "status"); main.append(msg); state.message = ""; }
     shell.append(sidebar, main); mobileNavigation(shell,links); root.append(shell); return { main, head };
@@ -286,7 +310,7 @@
     const status = el('p', draft ? sarText('Draft restored in this tab.', 'Черновик восстановлен в этой вкладке.', 'Чернетку відновлено в цій вкладці.') : sarText('Drafts are saved in this tab for up to 24 hours.', 'Черновик сохраняется в этой вкладке до 24 часов.', 'Чернетка зберігається в цій вкладці до 24 годин.'), 'muted'); status.setAttribute('role','status'); form.append(status);
     const submit = el("button", uncertain ? sarText("Retry submission", "Повторить отправку", "Надіслати повторно") : sarText("Create report", "Создать заявку", "Створити заявку"), "primary"); submit.type = "submit"; form.append(submit); main.append(form);
     const controls = () => Array.from(form.querySelectorAll('input,textarea,select'));
-    const save = () => { try { sessionStorage.setItem(applicationDraftKey(), JSON.stringify({user:state.me.id,bindings:JSON.stringify(state.me.role_bindings),savedAt:Date.now(),values:Object.fromEntries(new FormData(form)),key:draft?.key || null,uncertain})); return true; } catch (_) { status.textContent = sarText('Could not save draft in this tab.', 'Черновик не удалось сохранить в этой вкладке.', 'Не вдалося зберегти чернетку в цій вкладці.'); return false; } };
+    const save = () => { try { if (!draftTTL) return true; sessionStorage.setItem(applicationDraftKey(), JSON.stringify({user:state.me.id,bindings:JSON.stringify(state.me.role_bindings),savedAt:Date.now(),values:Object.fromEntries(new FormData(form)),key:draft?.key || null,uncertain})); return true; } catch (_) { status.textContent = sarText('Could not save draft in this tab.', 'Черновик не удалось сохранить в этой вкладке.', 'Не вдалося зберегти чернетку в цій вкладці.'); return false; } };
     const freeze = () => controls().forEach(control => { control.disabled = uncertain; });
     form.addEventListener('input', () => { if (!uncertain) save(); }); form.addEventListener('change', () => { if (!uncertain) save(); });
     form.addEventListener("submit", async event => {
@@ -643,6 +667,7 @@
   window.addEventListener('offline',()=>{serverConnection='unknown';paintConnection();});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkAccess(); });
   window.setInterval(() => void checkAccess(), 30000);
+  purgeExpiredDrafts();
   window.setInterval(purgeExpiredDrafts,60000);
   window.setInterval(async()=>{if(document.hidden||accessClosed||!state.me)return;try{const list=root.querySelector('.sar-notification-list');if(state.section==='notifications'&&list)await refreshNotifications(list);else await api('notifications');}catch(_){/* Connection indicator is updated by api(). */}},30000);
   void start();

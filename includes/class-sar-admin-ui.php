@@ -8,6 +8,7 @@ final class SAR_Admin_UI {
             return sar_control_text( 'Lead status changed', 'Статус сведений изменён', 'Статус відомостей змінено' );
         }
         return match ( $action ) {
+            'privacy.contacts' => sar_control_text( 'Applicant contacts cleared', 'Контакты заявителей очищены', 'Контакти заявників очищено' ),
             'roles.bootstrap' => sar_control_text( 'First administrator assigned', 'Назначен первый администратор', 'Призначено першого адміністратора' ),
             'roles.grant' => sar_control_text( 'Role granted', 'Роль назначена', 'Роль призначено' ),
             'roles.revoke' => sar_control_text( 'Role revoked', 'Роль отозвана', 'Роль відкликано' ),
@@ -211,6 +212,7 @@ final class SAR_Admin_UI {
         $table = $wpdb->prefix . 'sar_role_bindings';
         $initialized = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0;
         echo '<div class="wrap"><h1>SAR Control</h1>';
+        SAR_Security::panel();
         if ( isset( $_GET['updated'] ) && '1' === $_GET['updated'] ) { echo sar_control_text( '<div class="notice notice-success is-dismissible"><p>Operation completed.</p></div>', '<div class="notice notice-success is-dismissible"><p>Операция выполнена.</p></div>', '<div class="notice notice-success is-dismissible"><p>Операцію виконано.</p></div>' ); }
         echo '<p><a class="button button-primary" href="' . esc_url( add_query_arg( 'sar_control', '1', home_url( '/' ) ) ) . sar_control_text( '">Open workspace</a></p>', '">Открыть рабочее приложение</a></p>', '">Відкрити робочий простір</a></p>' );
         if ( ! $initialized ) {
