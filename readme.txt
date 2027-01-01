@@ -1,0 +1,21 @@
+=== OpenSAR — SAR Control ===
+Requires at least: 6.6
+Requires PHP: 8.1
+Stable tag: 0.1.13
+License: GPL-2.0-or-later
+Text Domain: sar-control
+
+Private workspace for volunteer search and rescue teams. Pilot with synthetic records only.
+Закрытое рабочее пространство поисковых отрядов. Для испытаний на вымышленных данных.
+
+== Installation ==
+Activate SAR Control and assign the first administrator from its dashboard menu.
+Активируйте SAR Control и назначьте первого администратора в меню плагина.
+
+== Changelog ==
+= 0.1.13 =
+* English and Russian interfaces, bootstrap request fix, private response headers and plain permalink support.
+* Английский и русский интерфейсы, исправления настройки доступа, заголовков и простых ссылок.
+
+= 0.1.12 =
+* Recheck contact permissions on retry.
