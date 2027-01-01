@@ -1,0 +1,28 @@
+name: "OpenSAR feedback / Отзыв / Відгук"
+description: "Share a test result, a usability problem or an idea. EN · RU · UK"
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public issue. Use fictional examples only.** Never share personal information, case details, locations, credentials or logs. For security reports follow [SECURITY.md](https://github.com/mx4rs/openSar/blob/main/SECURITY.md).
+
+        Публичный отзыв. Используйте вымышленные примеры. Не указывайте реальные имена, контакты, координаты и данные поисков.
+
+        Публічний відгук. Використовуйте вигадані приклади. Не вказуйте справжні імена, контакти, координати та дані пошуків.
+  - type: input
+    id: setup
+    attributes:
+      label: "Version and device / Версия и устройство / Версія та пристрій"
+      placeholder: "OpenSAR · WordPress · PHP · browser · desktop/mobile"
+  - type: textarea
+    id: experience
+    attributes:
+      label: "What did you try? / Что вы проверяли? / Що ви перевіряли?"
+      description: "What worked or got in your way? / Что получилось или помешало? / Що вдалося або завадило?"
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "What would you change? / Что улучшить? / Що покращити?"

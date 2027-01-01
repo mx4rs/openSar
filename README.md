@@ -1,19 +1,55 @@
-# OpenSAR · SAR Control
+![OpenSAR — Search and Rescue](docs/opensar.svg)
 
-[Русский](README.ru.md) · [Security](SECURITY.md) · [Verification](TESTING.md) · [Contributing](CONTRIBUTING.md)
+<div align="center">
 
-A volunteer coordinator takes a missing-person report, logs follow-up calls and opens a search. The field team records who left base, which group took each task and who returned. OpenSAR keeps that handover in a private WordPress workspace. Teams host their own records and use existing WordPress accounts.
+**English** · [Русский](README.ru.md)　 | 　[Releases](https://github.com/mx4rs/openSar/releases)　 · 　[Issues](https://github.com/mx4rs/openSar/issues)　 · 　[Security](SECURITY.md)
 
-**Pilot 0.1.13. Use fictional data only.** Keep independent dispatch, communications and personnel accountability procedures. In-app alerts depend on connectivity and an open app. A publication marker does not distribute a bulletin.
+**A self-hosted WordPress workspace for volunteer search and rescue teams.**
+
+**[⬇ Download sar-control.zip · v0.1.14](https://github.com/mx4rs/openSar/releases/download/v0.1.14/sar-control.zip)**　 · 　**[Share feedback](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)**
+
+</div>
+
+> [!WARNING]
+> **OpenSAR is in development and testing.** Use a separate test site and fictional data only. Do not rely on this build to coordinate a real search, dispatch volunteers or track their safety.
+>
+> **Everyone is welcome to test.** Try a practice handover and [tell us where you got stuck](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml). Public issues must never contain real names, phone numbers, coordinates or case files.
+
+## From the first call to the last group back
+
+A coordinator logs a report and opens a search. The incoming shift can see which tasks still need a team, which groups are out and who has returned. In this drill, Alpha is on the north trail, Bravo has a task at the shelter and the west entrance still needs a group.
+
+[![Desktop search workspace with three tasks, two groups and departure and return controls](docs/screenshots/desktop.png)](docs/screenshots/desktop.png)
+
+### On mobile
+
+<table>
+<tr><th width="33%">Dashboard</th><th width="33%">Volunteer directory</th><th width="33%">Group check-in</th></tr>
+<tr>
+  <td><a href="docs/screenshots/mobile-home.png"><img src="docs/screenshots/mobile-home.png" alt="Dashboard" width="100%"></a></td>
+  <td><a href="docs/screenshots/mobile-volunteers.png"><img src="docs/screenshots/mobile-volunteers.png" alt="Volunteer directory" width="100%"></a></td>
+  <td><a href="docs/screenshots/mobile-groups.png"><img src="docs/screenshots/mobile-groups.png" alt="Group check-in" width="100%"></a></td>
+</tr>
+</table>
+
+*Screenshots show OpenSAR 0.1.14 with fictional data. Select an image to enlarge it.*
+
+## Try a handover
+
+1. **At intake**, create a fictional report. Record a call and decide who should follow up.
+2. **At headquarters**, convert the report into a search. Register volunteers, form two groups and assign a task to each.
+3. **At shift change**, ask a teammate to identify the group still out and record its return. Which details did they have to ask you for?
+
+**[Send your observations](https://github.com/mx4rs/openSar/issues/new?template=feedback.yml)** in English, Russian or Ukrainian. Include your device, role and plugin version. Report security concerns [privately](SECURITY.md).
 
 ## Install on an isolated test site
 
 1. Use WordPress 6.6+ and PHP 8.1+ with mbstring and Fileinfo. Enable HTTPS outside localhost. See [tested environments and limits](TESTING.md).
-2. Build with `python scripts/build.py` or use the separate **sar-control.zip** release asset when available. GitHub source snapshots have a different layout.
+2. **[⬇ Download sar-control.zip · v0.1.14](https://github.com/mx4rs/openSar/releases/download/v0.1.14/sar-control.zip)** · [Release notes](https://github.com/mx4rs/openSar/releases/tag/v0.1.14). Choose the plugin ZIP. GitHub source snapshots have a different layout.
 3. Choose **Plugins → Add Plugin → Upload Plugin**, select the ZIP, install and activate. The plugin remains at `wp-content/plugins/sar-control/sar-control.php`.
 4. In **SAR Control**, assign the first administrator. Add a test region in **Regions**. Create individual WordPress accounts with minimal site privileges. In **Users and permissions**, find a member, choose a role and narrow its scope to a region, search or task where appropriate. A global role spans the team.
 5. Choose **Open workspace** or add `?sar_control=1` to the site home URL. Use **Reports → New report** to enter a fictional case. Open it and choose **Create search**. Register participants, create a group, assign a task and verify return with your team.
-6. Install Russian in WordPress to offer it in **Users → Profile → Language**. Russian profiles use Russian. Other locales use English. Existing records, including previously generated event text, retain their original language.
+6. English is the default for every account regardless of WordPress language. Choose **Interface language → English / Русский / Українська → Save language** by your name or under **More** on mobile. Administrators can also use **SAR Control → My profile**. Save your work first. The workspace reloads. The choice applies to your account only, without language packs. Existing user content stays unchanged.
 
 ## Storage and upgrades
 

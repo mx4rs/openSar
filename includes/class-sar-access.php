@@ -68,7 +68,7 @@ final class SAR_Access {
 
     public static function rest_guard( $result, $server, $request ) {
         if ( preg_match( '#^/sar-control/v1(?:/|$)#', $request->get_route() ) && get_current_user_id() && self::suspended( get_current_user_id() ) ) {
-            return new WP_Error( 'sar_access_suspended', sar_control_text( 'Access to SAR suspended. Contact your administrator.', 'Доступ к SAR приостановлен. Обратитесь к администратору.' ), array( 'status' => 403 ) );
+            return new WP_Error( 'sar_access_suspended', sar_control_text( 'Access to SAR suspended. Contact your administrator.', 'Доступ к SAR приостановлен. Обратитесь к администратору.', 'Доступ до SAR призупинено. Зверніться до адміністратора.' ), array( 'status' => 403 ) );
         }
         return $result;
     }
@@ -109,16 +109,16 @@ final class SAR_Access {
         $reason = $request->get_param( 'reason' );
         if ( is_string( $reason ) ) { $reason = trim( sanitize_textarea_field( $reason ) ); }
         if ( ! get_user_by( 'id', $user_id ) || ! is_bool( $suspended ) || ! is_string( $reason ) || mb_strlen( trim( $reason ) ) < 3 || mb_strlen( $reason ) > 1000 ) {
-            return new WP_Error( 'sar_invalid_access', sar_control_text( 'Specify staff member, access state and a reason of 3 to 1000 characters.', 'Укажите сотрудника, состояние доступа и причину от 3 до 1000 символов.' ), array( 'status' => 400 ) );
+            return new WP_Error( 'sar_invalid_access', sar_control_text( 'Specify staff member, access state and a reason of 3 to 1000 characters.', 'Укажите сотрудника, состояние доступа и причину от 3 до 1000 символов.', 'Вкажіть співробітника, стан доступу й причину від 3 до 1000 символів.' ), array( 'status' => 400 ) );
         }
         if ( ! self::begin() ) { return self::error(); }
-        if ( ! self::manage() ) { SAR_Commands::rollback(); return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.' ), array( 'status' => 403 ) ); }
+        if ( ! self::manage() ) { SAR_Commands::rollback(); return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.', 'Недостатньо прав.' ), array( 'status' => 403 ) ); }
         if ( $replay = SAR_Commands::replay( $request ) ) { return $replay; }
-        if ( $suspended && self::is_last_admin( $user_id ) ) { SAR_Commands::rollback(); return new WP_Error( 'sar_last_admin', sar_control_text( 'Cannot suspend the last active administrator of SAR.', 'Нельзя приостановить доступ последнего действующего администратора SAR.' ), array( 'status' => 409 ) ); }
+        if ( $suspended && self::is_last_admin( $user_id ) ) { SAR_Commands::rollback(); return new WP_Error( 'sar_last_admin', sar_control_text( 'Cannot suspend the last active administrator of SAR.', 'Нельзя приостановить доступ последнего действующего администратора SAR.', 'Не можна призупинити доступ останнього активного адміністратора SAR.' ), array( 'status' => 409 ) ); }
         $table = $wpdb->prefix . 'sar_user_access';
         $existing = $wpdb->get_row( $wpdb->prepare( "SELECT suspended,revision FROM {$table} WHERE user_id = %d", $user_id ), ARRAY_A );
         if ( '' !== $wpdb->last_error ) { SAR_Commands::rollback(); return self::error(); }
-        if ( (bool) ( $existing['suspended'] ?? false ) === $suspended ) { SAR_Commands::rollback(); return new WP_Error( 'sar_access_unchanged', sar_control_text( 'Access already in this state.', 'Это состояние доступа уже установлено.' ), array( 'status' => 409 ) ); }
+        if ( (bool) ( $existing['suspended'] ?? false ) === $suspended ) { SAR_Commands::rollback(); return new WP_Error( 'sar_access_unchanged', sar_control_text( 'Access already in this state.', 'Это состояние доступа уже установлено.', 'Цей стан доступу вже встановлено.' ), array( 'status' => 409 ) ); }
         $now = current_time( 'mysql', true );
         $data = array( 'suspended' => (int) $suspended, 'revision' => (int) ( $existing['revision'] ?? 0 ) + 1, 'changed_at' => $now );
         $ok = $existing ? $wpdb->update( $table, $data, array( 'user_id' => $user_id ) ) : $wpdb->insert( $table, array_merge( array( 'user_id' => $user_id ), $data ) );
@@ -136,8 +136,8 @@ final class SAR_Access {
 
     public static function before_delete( $user_id, $reassign = null, $user = null ) {
         global $wpdb;
-        if ( SAR_Commands::active() || self::$deleting || ! self::begin() ) { wp_die( sar_control_text( 'Could not verify access SAR before deletion.', 'Не удалось проверить доступ SAR перед удалением.' ), '', array( 'response' => 503 ) ); }
-        if ( self::is_last_admin( $user_id ) ) { $wpdb->query( 'ROLLBACK' ); wp_die( sar_control_text( 'Cannot delete the last active administrator of SAR.', 'Нельзя удалить последнего действующего администратора SAR.' ), '', array( 'response' => 409 ) ); }
+        if ( SAR_Commands::active() || self::$deleting || ! self::begin() ) { wp_die( sar_control_text( 'Could not verify access SAR before deletion.', 'Не удалось проверить доступ SAR перед удалением.', 'Не вдалося перевірити доступ SAR перед видаленням.' ), '', array( 'response' => 503 ) ); }
+        if ( self::is_last_admin( $user_id ) ) { $wpdb->query( 'ROLLBACK' ); wp_die( sar_control_text( 'Cannot delete the last active administrator of SAR.', 'Нельзя удалить последнего действующего администратора SAR.', 'Не можна видалити останнього активного адміністратора SAR.' ), '', array( 'response' => 409 ) ); }
         self::$deleting = (int) $user_id;
     }
 
@@ -146,7 +146,7 @@ final class SAR_Access {
         if ( self::$deleting !== (int) $user_id ) { return; }
         $ok = false !== $wpdb->delete( $wpdb->prefix . 'sar_role_bindings', array( 'user_id' => $user_id ) );
         $ok = $ok && false !== $wpdb->delete( $wpdb->prefix . 'sar_user_access', array( 'user_id' => $user_id ) );
-        if ( ! $ok || false === $wpdb->query( 'COMMIT' ) ) { $wpdb->query( 'ROLLBACK' ); wp_die( sar_control_text( 'Deletion incomplete. Check audit log WordPress.', 'Удаление не завершено. Проверьте журнал WordPress.' ), '', array( 'response' => 500 ) ); }
+        if ( ! $ok || false === $wpdb->query( 'COMMIT' ) ) { $wpdb->query( 'ROLLBACK' ); wp_die( sar_control_text( 'Deletion incomplete. Check audit log WordPress.', 'Удаление не завершено. Проверьте журнал WordPress.', 'Видалення не завершено. Перевірте журнал WordPress.' ), '', array( 'response' => 500 ) ); }
         self::$deleting = 0;
     }
 
@@ -155,5 +155,5 @@ final class SAR_Access {
         if ( self::$deleting ) { $wpdb->query( 'ROLLBACK' ); self::$deleting = 0; }
     }
 
-    private static function error() { return new WP_Error( 'sar_access_error', sar_control_text( 'Could not change access.', 'Не удалось изменить состояние доступа.' ), array( 'status' => 503 ) ); }
+    private static function error() { return new WP_Error( 'sar_access_error', sar_control_text( 'Could not change access.', 'Не удалось изменить состояние доступа.', 'Не вдалося змінити стан доступу.' ), array( 'status' => 503 ) ); }
 }

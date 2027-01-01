@@ -173,7 +173,7 @@ final class SAR_Operations {
         $changed = $wpdb->update( $table, array( $field => $value ), array( 'id' => $id, 'departed_at' => $row['departed_at'], 'returned_at' => $row['returned_at'] ) );
         if ( 1 !== $changed ) { self::rollback(); return self::conflict(); }
         $saved = $wpdb->insert( $wpdb->prefix . 'sar_deployment_corrections', array( 'id' => wp_generate_uuid4(), 'deployment_id' => $id, 'actor_id' => get_current_user_id(), 'reason' => $reason, 'before_data' => wp_json_encode( array( $field => $row[ $field ] ) ), 'after_data' => wp_json_encode( array( $field => $value ) ), 'created_at' => current_time( 'mysql', true ) ) );
-        if ( ! $saved || ! self::event( $row['search_id'], 'groups.correct_time', $id, sar_control_text( 'Group departure or return corrected', 'Исправлено время выхода или возврата группы' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( ! $saved || ! self::event( $row['search_id'], 'groups.correct_time', $id, sar_control_text( 'Group departure or return corrected', 'Исправлено время выхода или возврата группы', 'Виправлено час виходу або повернення групи' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return rest_ensure_response( array( 'id' => $id, 'field' => $field, 'value' => $value ) );
     }
 
@@ -216,7 +216,7 @@ final class SAR_Operations {
             $before = array( 'returned_at' => $row['returned_at'], 'returned_by' => $row['returned_by'] ); $after = array( 'returned_at' => null );
         }
         $saved = $wpdb->insert( $wpdb->prefix . 'sar_deployment_corrections', array( 'id' => wp_generate_uuid4(), 'deployment_id' => $id, 'actor_id' => get_current_user_id(), 'reason' => $reason, 'before_data' => wp_json_encode( $before ), 'after_data' => wp_json_encode( $after ), 'created_at' => $now ) );
-        if ( ! $saved || ! self::event( $row['search_id'], 'groups.cancel_' . $kind, $id, sar_control_text( 'Incorrect group entry cancelled', 'Отменена ошибочная отметка группы' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( ! $saved || ! self::event( $row['search_id'], 'groups.cancel_' . $kind, $id, sar_control_text( 'Incorrect group entry cancelled', 'Отменена ошибочная отметка группы', 'Скасовано помилкову позначку групи' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return rest_ensure_response( array( 'id' => $id, 'group_status' => $to ) );
     }
 
@@ -231,7 +231,7 @@ final class SAR_Operations {
         if ( ! self::begin() ) { return self::error(); }
         $ok = $wpdb->insert( $wpdb->prefix . 'sar_tasks', array( 'id' => $id, 'search_id' => $search['id'], 'title' => $title, 'instructions' => sanitize_textarea_field( (string) $request->get_param( 'instructions' ) ), 'status' => 'READY', 'assigned_group_id' => '', 'result' => '', 'created_at' => current_time( 'mysql', true ) ) );
         $serial = (int) $wpdb->insert_id;
-        if ( ! $ok || ! self::event( $search['id'], 'tasks.create', $id, sar_control_text( 'Task created №', 'Создана задача №' ) . $serial ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( ! $ok || ! self::event( $search['id'], 'tasks.create', $id, sar_control_text( 'Task created №', 'Создана задача №', 'Створено завдання №' ) . $serial ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return new WP_REST_Response( array( 'id' => $id, 'number' => (string) $serial, 'title' => $title, 'status' => 'READY' ), 201 );
     }
 
@@ -322,7 +322,7 @@ final class SAR_Operations {
         $g = $wpdb->update( $wpdb->prefix . 'sar_groups', array( 'status' => 'ASSIGNED' ), array( 'id' => $group['id'], 'status' => 'AT_HQ' ) );
         $t = $g && $wpdb->update( $wpdb->prefix . 'sar_tasks', array( 'status' => 'ASSIGNED', 'assigned_group_id' => $group['id'] ), array( 'id' => $task['id'], 'status' => 'READY', 'assigned_group_id' => '' ) );
         if ( ! $g || ! $t ) { self::rollback(); return self::conflict(); }
-        if ( ! self::event( $task['search_id'], 'tasks.assign', $task['id'], sar_control_text( 'Task assigned to group ', 'Задача назначена группе ' ) . $group['callsign'] ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( ! self::event( $task['search_id'], 'tasks.assign', $task['id'], sar_control_text( 'Task assigned to group ', 'Задача назначена группе ', 'Завдання призначено групі ' ) . $group['callsign'] ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return rest_ensure_response( array( 'id' => $task['id'], 'status' => 'ASSIGNED', 'assigned_group_id' => $group['id'] ) );
     }
 
@@ -360,7 +360,7 @@ final class SAR_Operations {
             if ( ! $inserted ) { self::rollback(); return self::conflict(); }
             if ( ! $wpdb->insert( $wpdb->prefix . 'sar_deployment_people', array( 'deployment_id' => $deployment, 'volunteer_id' => $person['volunteer_id'], 'registration_id' => $person['registration_id'] ) ) ) { self::rollback(); return self::error(); }
         }
-        if ( ! self::event( $group['search_id'], 'groups.depart', $deployment, sar_control_text( 'Group ', 'Группа ' ) . $group['callsign'] . sar_control_text( ' departed on assignment', ' вышла на задачу' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( ! self::event( $group['search_id'], 'groups.depart', $deployment, sar_control_text( 'Group ', 'Группа ', 'Група ' ) . $group['callsign'] . sar_control_text( ' departed on assignment', ' вышла на задачу', ' вийшла на завдання' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return new WP_REST_Response( array( 'id' => $deployment, 'group_id' => $group['id'], 'task_id' => $task['id'], 'departed_at' => $now, 'expected_return_at' => $expected ?: null ), 201 );
     }
 
@@ -382,7 +382,7 @@ final class SAR_Operations {
         $detail_exists = $wpdb->get_var( $wpdb->prepare( "SELECT deployment_id FROM {$details_table} WHERE deployment_id=%s", $deployment['id'] ) );
         $saved_detail = $detail_exists ? $wpdb->update( $details_table, array( 'returned_by' => get_current_user_id(), 'return_recorded_at' => $now ), array( 'deployment_id' => $deployment['id'] ) ) : $wpdb->insert( $details_table, array( 'deployment_id' => $deployment['id'], 'departed_by' => 0, 'returned_by' => get_current_user_id(), 'return_recorded_at' => $now ) );
         if ( false === $saved_detail ) { self::rollback(); return self::error(); }
-        if ( false === $wpdb->delete( $wpdb->prefix . 'sar_active_people', array( 'deployment_id' => $deployment['id'] ) ) || ! self::event( $group['search_id'], 'groups.return', $deployment['id'], sar_control_text( 'Group ', 'Группа ' ) . $group['callsign'] . sar_control_text( ' returned', ' вернулась' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( false === $wpdb->delete( $wpdb->prefix . 'sar_active_people', array( 'deployment_id' => $deployment['id'] ) ) || ! self::event( $group['search_id'], 'groups.return', $deployment['id'], sar_control_text( 'Group ', 'Группа ', 'Група ' ) . $group['callsign'] . sar_control_text( ' returned', ' вернулась', ' повернулася' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return rest_ensure_response( array( 'id' => $deployment['id'], 'returned_at' => $now, 'group_status' => 'AT_HQ' ) );
     }
 
@@ -420,7 +420,7 @@ final class SAR_Operations {
         $result = sanitize_textarea_field( (string) $request->get_param( 'result' ) );
         if ( ! $result ) { return self::invalid(); }
         if ( $request->has_param( 'expected_status' ) && $request->get_param( 'expected_status' ) !== $task['status'] ) {
-            return new WP_Error( 'sar_conflict', sar_control_text( 'Task state or result changed. Open current task.', 'Состояние или результат задачи изменились. Откройте актуальную задачу.' ), array( 'status' => 409 ) );
+            return new WP_Error( 'sar_conflict', sar_control_text( 'Task state or result changed. Open current task.', 'Состояние или результат задачи изменились. Откройте актуальную задачу.', 'Стан або результат завдання змінилися. Відкрийте актуальне завдання.' ), array( 'status' => 409 ) );
         }
         $allowed = $complete ? array( 'IN_PROGRESS', 'RESULT_PENDING' ) : array( 'IN_PROGRESS' );
         $new_status = $complete ? 'COMPLETED' : 'RESULT_PENDING';
@@ -434,7 +434,7 @@ final class SAR_Operations {
         $changed = $wpdb->update( $wpdb->prefix . 'sar_tasks', array( 'status' => $new_status, 'result' => $result ), array( 'id' => $task['id'], 'status' => $task['status'] ) );
         if ( 1 !== $changed ) { self::rollback(); return self::conflict(); }
         $action = $complete ? 'tasks.complete' : 'tasks.report';
-        if ( ! self::event( $task['search_id'], $action, $task['id'], $complete ? sar_control_text( 'Task completed', 'Задача завершена' ) : sar_control_text( 'Task result submitted', 'Передан результат задачи' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
+        if ( ! self::event( $task['search_id'], $action, $task['id'], $complete ? sar_control_text( 'Task completed', 'Задача завершена', 'Завдання завершено' ) : sar_control_text( 'Task result submitted', 'Передан результат задачи', 'Передано результат завдання' ) ) || ! self::commit() ) { self::rollback(); return self::error(); }
         return rest_ensure_response( array( 'id' => $task['id'], 'status' => $new_status ) );
     }
 
@@ -445,8 +445,8 @@ final class SAR_Operations {
         global $wpdb; $now = current_time( 'mysql', true ); $actor = get_current_user_id();
         return $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search_id, 'actor_id' => $actor, 'event_type' => $action, 'message' => $message, 'created_at' => $now ) ) && $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => $actor, 'action' => $action, 'entity_id' => $entity_id, 'created_at' => $now ) );
     }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Task or group not found.', 'Задача или группа не найдена.' ), array( 'status' => 404 ) ); }
-    private static function invalid() { return new WP_Error( 'sar_invalid_input', sar_control_text( 'Check your entries.', 'Проверьте введённые данные.' ), array( 'status' => 400 ) ); }
-    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'State changed or participant already deployed.', 'Состояние изменилось или участник уже находится на задаче.' ), array( 'status' => 409 ) ); }
-    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Task or group not found.', 'Задача или группа не найдена.', 'Завдання або групу не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid_input', sar_control_text( 'Check your entries.', 'Проверьте введённые данные.', 'Перевірте введені дані.' ), array( 'status' => 400 ) ); }
+    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'State changed or participant already deployed.', 'Состояние изменилось или участник уже находится на задаче.', 'Стан змінився або учасник уже на завданні.' ), array( 'status' => 409 ) ); }
+    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.', 'Не вдалося зберегти дані.' ), array( 'status' => 500 ) ); }
 }

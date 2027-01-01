@@ -46,7 +46,7 @@ final class SAR_Notifications {
                 $alert = $wpdb->get_row( $wpdb->prepare( "SELECT id,created_at,read_at FROM {$a} WHERE alert_key=%s AND user_id=%d", $key, $user ), ARRAY_A );
             }
             if ( ! $alert ) { return false; }
-            $visible[] = array_merge( $alert, array( 'kind' => 'deployment.overdue', 'object_type' => 'deployment', 'object_id' => $row['id'], 'search_id' => $row['search_id'], 'deployment_id' => $row['id'], 'message' => sar_control_text( 'Group return overdue ', 'Просрочено ожидаемое возвращение группы ' ) . $row['callsign'] ) );
+            $visible[] = array_merge( $alert, array( 'kind' => 'deployment.overdue', 'object_type' => 'deployment', 'object_id' => $row['id'], 'search_id' => $row['search_id'], 'deployment_id' => $row['id'], 'message' => sar_control_text( 'Group return overdue ', 'Просрочено ожидаемое возвращение группы ', 'Група не повернулася вчасно ' ) . $row['callsign'] ) );
         }
         return $visible;
     }
@@ -96,7 +96,7 @@ final class SAR_Notifications {
         foreach ( $rows as $row ) {
             $scope = array( 'region' => $row['region_id'] );
             if ( ! SAR_Permissions::allows( $user, 'notifications.read', $scope ) || ! SAR_Permissions::allows( $user, 'applications.read', $scope ) ) { continue; }
-            if ( ! self::enqueue( $user, $row['id'], 'application.due', sar_control_text( 'Assigned report follow-up overdue', 'Истёк срок следующего действия по назначенной заявке' ), 'due:' . $row['id'] . ':' . $user . ':' . $row['next_action_due_at'] ) ) { return false; }
+            if ( ! self::enqueue( $user, $row['id'], 'application.due', sar_control_text( 'Assigned report follow-up overdue', 'Истёк срок следующего действия по назначенной заявке', 'Минув термін наступної дії за призначеною заявкою' ), 'due:' . $row['id'] . ':' . $user . ':' . $row['next_action_due_at'] ) ) { return false; }
         }
         return true;
     }
@@ -111,7 +111,15 @@ final class SAR_Notifications {
         $visible = array();
         foreach ( $rows as $row ) {
             $scope = array( 'region' => $row['region_id'] );
-            if ( SAR_Permissions::allows( $user, 'notifications.read', $scope ) && SAR_Permissions::allows( $user, 'applications.read', $scope ) ) { unset( $row['region_id'] ); $row['object_type'] = 'application'; $row['object_id'] = $row['application_id']; $visible[] = $row; }
+            if ( SAR_Permissions::allows( $user, 'notifications.read', $scope ) && SAR_Permissions::allows( $user, 'applications.read', $scope ) ) {
+                // Render standard events in the recipient's current language.
+                $row['message'] = match ( $row['kind'] ) {
+                    'application.assigned' => sar_control_text( 'A report was assigned to you', 'Вам назначена заявка на обработку', 'Вам призначено заявку для опрацювання' ),
+                    'application.due' => sar_control_text( 'Follow-up overdue on an assigned report', 'Истёк срок следующего действия по назначенной заявке', 'Минув термін наступної дії за призначеною заявкою' ),
+                    default => $row['message'],
+                };
+                unset( $row['region_id'] );
+                $row['object_type'] = 'application'; $row['object_id'] = $row['application_id']; $visible[] = $row; }
         }
         $deployment_alerts = self::deployment_alerts( $user );
         if ( false === $deployment_alerts ) { return self::error(); }
@@ -157,6 +165,6 @@ final class SAR_Notifications {
             'entity_id' => $id, 'created_at' => $now,
         ) );
     }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Notification not found.', 'Уведомление не найдено.' ), array( 'status' => 404 ) ); }
-    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not load notifications.', 'Не удалось получить уведомления.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Notification not found.', 'Уведомление не найдено.', 'Сповіщення не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not load notifications.', 'Не удалось получить уведомления.', 'Не вдалося завантажити сповіщення.' ), array( 'status' => 500 ) ); }
 }

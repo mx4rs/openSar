@@ -92,7 +92,7 @@ final class SAR_Personnel {
         global $wpdb;
         $groups = $wpdb->prefix . 'sar_groups'; $registrations = $wpdb->prefix . 'sar_registrations'; $members_table = $wpdb->prefix . 'sar_group_members';
         $group = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$groups} WHERE id=%s", $request['id'] ), ARRAY_A );
-        if ( ! $group || is_wp_error( SAR_Searches::accessible( $group['search_id'], 'groups.manage' ) ) ) { return new WP_Error( 'sar_not_found', sar_control_text( 'Group not found.', 'Группа не найдена.' ), array( 'status' => 404 ) ); }
+        if ( ! $group || is_wp_error( SAR_Searches::accessible( $group['search_id'], 'groups.manage' ) ) ) { return new WP_Error( 'sar_not_found', sar_control_text( 'Group not found.', 'Группа не найдена.', 'Групу не знайдено.' ), array( 'status' => 404 ) ); }
         if ( $replay = SAR_Commands::replay( $request ) ) { return $replay; }
         $leader = (string) $request->get_param( 'leader_registration_id' ); $members = $request->get_param( 'registration_ids' );
         if ( ! wp_is_uuid( $leader ) || ! is_array( $members ) || ! count( $members ) || count( $members ) > 100 || ! in_array( $leader, $members, true ) ) { return self::invalid(); }
@@ -108,11 +108,11 @@ final class SAR_Personnel {
         if ( false === $updated ) { self::rollback(); return self::db_error(); }
         if ( 1 !== $updated ) {
             self::rollback();
-            return new WP_Error( 'sar_conflict', sar_control_text( 'Group roster or state changed. Open current roster.', 'Состав или состояние группы изменились. Откройте актуальный состав.' ), array( 'status' => 409 ) );
+            return new WP_Error( 'sar_conflict', sar_control_text( 'Group roster or state changed. Open current roster.', 'Состав или состояние группы изменились. Откройте актуальный состав.', 'Склад або стан групи змінилися. Відкрийте актуальний склад.' ), array( 'status' => 409 ) );
         }
         if ( false === $wpdb->delete( $members_table, array( 'group_id' => $group['id'] ) ) ) { self::rollback(); return self::db_error(); }
         foreach ( $members as $member ) { if ( ! $wpdb->insert( $members_table, array( 'group_id' => $group['id'], 'registration_id' => $member ) ) ) { self::rollback(); return self::db_error(); } }
-        if ( ! self::event( $group['search_id'], 'groups.members', sar_control_text( 'Roster updated ', 'Изменён состав группы ' ) . $group['callsign'], $group['id'] ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
+        if ( ! self::event( $group['search_id'], 'groups.members', sar_control_text( 'Roster updated ', 'Изменён состав группы ', 'Змінено склад групи ' ) . $group['callsign'], $group['id'] ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
         return rest_ensure_response( array( 'id' => $group['id'], 'leader_registration_id' => $leader, 'member_ids' => $members, 'members_revision' => $next_revision ) );
     }
 
@@ -158,10 +158,10 @@ final class SAR_Personnel {
         if ( null !== $user && ! get_user_by( 'id', $user ) ) { return self::invalid(); }
         $table = $wpdb->prefix . 'sar_volunteers';
         $row = $wpdb->get_row( $wpdb->prepare( "SELECT id,user_id FROM {$table} WHERE id = %s", $request['id'] ), ARRAY_A );
-        if ( ! $row ) { return new WP_Error( 'sar_not_found', sar_control_text( 'Volunteer not found.', 'Доброволец не найден.' ), array( 'status' => 404 ) ); }
+        if ( ! $row ) { return new WP_Error( 'sar_not_found', sar_control_text( 'Volunteer not found.', 'Доброволец не найден.', 'Волонтера не знайдено.' ), array( 'status' => 404 ) ); }
         if ( $replay = SAR_Commands::replay( $request ) ) { return $replay; }
         $current = null === $row['user_id'] ? null : (int) $row['user_id'];
-        if ( $current !== $expected ) { return new WP_Error( 'sar_conflict', sar_control_text( 'Account link changed. Refresh page.', 'Привязка изменилась. Обновите страницу.' ), array( 'status' => 409 ) ); }
+        if ( $current !== $expected ) { return new WP_Error( 'sar_conflict', sar_control_text( 'Account link changed. Refresh page.', 'Привязка изменилась. Обновите страницу.', 'Прив’язка змінилася. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
         if ( $current === $user ) { return rest_ensure_response( array( 'id' => $row['id'], 'user_id' => $user ) ); }
         if ( ! self::begin() ) { return self::db_error(); }
         $suppressed = $wpdb->suppress_errors( true );
@@ -170,9 +170,9 @@ final class SAR_Personnel {
         if ( false === $updated ) {
             $duplicate = $user && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE user_id = %d", $user ) );
             self::rollback();
-            return $duplicate ? new WP_Error( 'sar_conflict', sar_control_text( 'Account already linked to another volunteer.', 'Учётная запись уже привязана к другому добровольцу.' ), array( 'status' => 409 ) ) : self::db_error();
+            return $duplicate ? new WP_Error( 'sar_conflict', sar_control_text( 'Account already linked to another volunteer.', 'Учётная запись уже привязана к другому добровольцу.', 'Обліковий запис уже прив’язано до іншого волонтера.' ), array( 'status' => 409 ) ) : self::db_error();
         }
-        if ( 1 !== $updated ) { self::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Account link changed. Refresh page.', 'Привязка изменилась. Обновите страницу.' ), array( 'status' => 409 ) ); }
+        if ( 1 !== $updated ) { self::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Account link changed. Refresh page.', 'Привязка изменилась. Обновите страницу.', 'Прив’язка змінилася. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
         if ( ! self::audit( 'volunteers.account', $row['id'] ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
         return rest_ensure_response( array( 'id' => $row['id'], 'user_id' => $user ) );
     }
@@ -207,7 +207,7 @@ final class SAR_Personnel {
         if ( mb_strlen( $transport ) > 100 || $seats < 0 || $seats > 100 ) { return self::invalid(); }
         $registrations = $wpdb->prefix . 'sar_registrations';
         if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$registrations} WHERE search_id = %s AND volunteer_id = %s", $search['id'], $id ) ) ) {
-            return new WP_Error( 'sar_conflict', sar_control_text( 'Participant already registered.', 'Участник уже зарегистрирован.' ), array( 'status' => 409 ) );
+            return new WP_Error( 'sar_conflict', sar_control_text( 'Participant already registered.', 'Участник уже зарегистрирован.', 'Учасника вже зареєстровано.' ), array( 'status' => 409 ) );
         }
         $registration = wp_generate_uuid4();
         if ( ! self::begin() ) { return self::db_error(); }
@@ -218,8 +218,8 @@ final class SAR_Personnel {
             'notes' => sanitize_textarea_field( (string) $request->get_param( 'notes' ) ), 'arrived_at' => current_time( 'mysql', true ),
         ) );
         $wpdb->suppress_errors( $suppress );
-        if ( ! $created ) { self::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Could not register participant; possibly already registered.', 'Не удалось зарегистрировать участника; возможно, он уже зарегистрирован.' ), array( 'status' => 409 ) ); }
-        if ( ! self::event( $search['id'], 'volunteer.registered', sar_control_text( 'Participant registered', 'Зарегистрирован участник' ), $registration ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
+        if ( ! $created ) { self::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Could not register participant; possibly already registered.', 'Не удалось зарегистрировать участника; возможно, он уже зарегистрирован.', 'Не вдалося зареєструвати учасника; можливо, його вже зареєстровано.' ), array( 'status' => 409 ) ); }
+        if ( ! self::event( $search['id'], 'volunteer.registered', sar_control_text( 'Participant registered', 'Зарегистрирован участник', 'Зареєстровано учасника' ), $registration ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
         return new WP_REST_Response( array( 'id' => $registration, 'volunteer_id' => $id, 'status' => 'ARRIVED' ), 201 );
     }
 
@@ -250,18 +250,18 @@ final class SAR_Personnel {
         if ( count( $valid ) !== count( $members ) ) { return self::invalid(); }
         $groups = $wpdb->prefix . 'sar_groups';
         if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$groups} WHERE search_id = %s AND callsign = %s", $search['id'], $callsign ) ) ) {
-            return new WP_Error( 'sar_conflict', sar_control_text( 'Call sign taken.', 'Позывной уже занят.' ), array( 'status' => 409 ) );
+            return new WP_Error( 'sar_conflict', sar_control_text( 'Call sign taken.', 'Позывной уже занят.', 'Позивний уже зайнятий.' ), array( 'status' => 409 ) );
         }
         $id = wp_generate_uuid4();
         if ( ! self::begin() ) { return self::db_error(); }
         $suppress = $wpdb->suppress_errors( true );
         $created = $wpdb->insert( $wpdb->prefix . 'sar_groups', array( 'id' => $id, 'search_id' => $search['id'], 'callsign' => $callsign, 'leader_registration_id' => $leader, 'status' => 'AT_HQ', 'created_at' => current_time( 'mysql', true ) ) );
         $wpdb->suppress_errors( $suppress );
-        if ( ! $created ) { self::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Could not create group; call sign may be taken.', 'Не удалось создать группу; возможно, позывной уже занят.' ), array( 'status' => 409 ) ); }
+        if ( ! $created ) { self::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Could not create group; call sign may be taken.', 'Не удалось создать группу; возможно, позывной уже занят.', 'Не вдалося створити групу; можливо, позивний уже зайнятий.' ), array( 'status' => 409 ) ); }
         foreach ( $members as $member ) {
             if ( ! $wpdb->insert( $wpdb->prefix . 'sar_group_members', array( 'group_id' => $id, 'registration_id' => $member ) ) ) { self::rollback(); return self::db_error(); }
         }
-        if ( ! self::event( $search['id'], 'groups.create', sar_control_text( 'Group created ', 'Создана группа ' ) . $callsign, $id ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
+        if ( ! self::event( $search['id'], 'groups.create', sar_control_text( 'Group created ', 'Создана группа ', 'Створено групу ' ) . $callsign, $id ) || ! self::commit() ) { self::rollback(); return self::db_error(); }
         return new WP_REST_Response( array( 'id' => $id, 'callsign' => $callsign, 'status' => 'AT_HQ', 'member_ids' => $members ), 201 );
     }
 
@@ -298,7 +298,7 @@ final class SAR_Personnel {
         global $wpdb;
         return $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search_id, 'actor_id' => get_current_user_id(), 'event_type' => $action, 'message' => $message, 'created_at' => current_time( 'mysql', true ) ) ) && self::audit( $action, $entity_id );
     }
-    private static function invalid() { return new WP_Error( 'sar_invalid_input', sar_control_text( 'Check entries and search roster.', 'Проверьте введённые данные и состав поиска.' ), array( 'status' => 400 ) ); }
-    private static function forbidden() { return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.' ), array( 'status' => 403 ) ); }
-    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.' ), array( 'status' => 500 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid_input', sar_control_text( 'Check entries and search roster.', 'Проверьте введённые данные и состав поиска.', 'Перевірте введені дані й склад пошуку.' ), array( 'status' => 400 ) ); }
+    private static function forbidden() { return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.', 'Недостатньо прав.' ), array( 'status' => 403 ) ); }
+    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.', 'Не вдалося зберегти дані.' ), array( 'status' => 500 ) ); }
 }

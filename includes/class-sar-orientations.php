@@ -96,7 +96,7 @@ final class SAR_Orientations {
         if ( is_wp_error( $input ) ) { return $input; }
         $name = $wpdb->get_var( $wpdb->prepare( "SELECT missing_name FROM {$wpdb->prefix}sar_applications WHERE id = %s", $search['application_id'] ) );
         if ( null === $name ) { return self::db_error(); }
-        $content = array_merge( array( 'title' => sar_control_text( 'MISSING PERSON: ', 'РОЗЫСК: ' ) . $name, 'missing_name' => $name, 'search_number' => $search['number'], 'contact_instruction' => sar_control_text( 'Contact search HQ if you have information.', 'При наличии информации свяжитесь со штабом поиска.' ), 'status_note' => sar_control_text( 'Draft. Manual confirmation required for publication.', 'Черновик. Публикация требует ручного подтверждения.' ) ), $input['content'] );
+        $content = array_merge( array( 'title' => sar_control_text( 'MISSING PERSON: ', 'РОЗЫСК: ', 'РОЗШУК: ' ) . $name, 'missing_name' => $name, 'search_number' => $search['number'], 'contact_instruction' => sar_control_text( 'Contact search HQ if you have information.', 'При наличии информации свяжитесь со штабом поиска.', 'За наявності інформації зв’яжіться зі штабом пошуку.' ), 'status_note' => sar_control_text( 'Draft. Manual confirmation required for publication.', 'Черновик. Публикация требует ручного подтверждения.', 'Чернетка. Публікація потребує ручного підтвердження.' ) ), $input['content'] );
         $id = wp_generate_uuid4(); $version_id = wp_generate_uuid4(); $now = current_time( 'mysql', true ); $actor = get_current_user_id();
         if ( false === SAR_Commands::begin() ) { return self::db_error(); }
         $ok = $wpdb->insert( $wpdb->prefix . 'sar_orientations', array( 'id' => $id, 'search_id' => $search['id'], 'status' => 'DRAFT', 'latest_version' => 1, 'created_by' => $actor, 'created_at' => $now ) )
@@ -156,11 +156,11 @@ final class SAR_Orientations {
 
     private static function record( $search_id, $entity_id, $event, $actor, $now ) {
         global $wpdb;
-        return $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search_id, 'actor_id' => $actor, 'event_type' => $event, 'message' => sar_control_text( 'Bulletin changed', 'Изменена ориентировка' ), 'created_at' => $now ) )
+        return $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search_id, 'actor_id' => $actor, 'event_type' => $event, 'message' => sar_control_text( 'Bulletin changed', 'Изменена ориентировка', 'Орієнтування змінено' ), 'created_at' => $now ) )
             && $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => $actor, 'action' => $event, 'entity_id' => $entity_id, 'created_at' => $now ) );
     }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Bulletin not found.', 'Ориентировка не найдена.' ), array( 'status' => 404 ) ); }
-    private static function invalid() { return new WP_Error( 'sar_invalid', sar_control_text( 'Check bulletin details.', 'Проверьте данные ориентировки.' ), array( 'status' => 400 ) ); }
-    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Bulletin changed since last edit. Refresh page.', 'Ориентировка изменилась. Обновите страницу.' ), array( 'status' => 409 ) ); }
-    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save bulletin.', 'Не удалось сохранить ориентировку.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Bulletin not found.', 'Ориентировка не найдена.', 'Орієнтування не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid', sar_control_text( 'Check bulletin details.', 'Проверьте данные ориентировки.', 'Перевірте дані орієнтування.' ), array( 'status' => 400 ) ); }
+    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Bulletin changed since last edit. Refresh page.', 'Ориентировка изменилась. Обновите страницу.', 'Орієнтування змінилося. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
+    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save bulletin.', 'Не удалось сохранить ориентировку.', 'Не вдалося зберегти орієнтування.' ), array( 'status' => 500 ) ); }
 }

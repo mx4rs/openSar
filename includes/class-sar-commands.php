@@ -109,7 +109,7 @@ final class SAR_Commands {
             if ( ! $locked || ! $rolled_back ) { return self::database_error(); }
             if ( 0 === $attempt ) { usleep( 50000 ); }
         }
-        return new WP_Error( 'sar_database_busy', sar_control_text( 'Database busy. Retry with the same data.', 'База занята. Повторите отправку с теми же данными.' ), array( 'status' => 503 ) );
+        return new WP_Error( 'sar_database_busy', sar_control_text( 'Database busy. Retry with the same data.', 'База занята. Повторите отправку с теми же данными.', 'База даних зайнята. Повторіть надсилання з тими самими даними.' ), array( 'status' => 503 ) );
     }
 
     public static function dispatch( $preempted, $request, $route, $handler ) {
@@ -118,13 +118,13 @@ final class SAR_Commands {
             || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true ) ) { return $preempted; }
         if ( self::active() || ! self::migrate() ) { return self::database_error(); }
         $user = get_current_user_id();
-        if ( ! $user ) { return new WP_Error( 'rest_forbidden', sar_control_text( 'Sign in required.', 'Требуется вход.' ), array( 'status' => 401 ) ); }
+        if ( ! $user ) { return new WP_Error( 'rest_forbidden', sar_control_text( 'Sign in required.', 'Требуется вход.', 'Потрібно ввійти.' ), array( 'status' => 401 ) ); }
         $key = strtolower( (string) $request->get_header( 'idempotency-key' ) );
         if ( '' !== $key && ! wp_is_uuid( $key ) ) {
-            return new WP_Error( 'sar_invalid_key', sar_control_text( 'Invalid retry key.', 'Некорректный ключ повторной отправки.' ), array( 'status' => 400 ) );
+            return new WP_Error( 'sar_invalid_key', sar_control_text( 'Invalid retry key.', 'Некорректный ключ повторной отправки.', 'Некоректний ключ повторного надсилання.' ), array( 'status' => 400 ) );
         }
         $hash = '' !== $key ? self::fingerprint( $request ) : null;
-        if ( false === $hash ) { return new WP_Error( 'sar_invalid_command', sar_control_text( 'Could not verify command data.', 'Не удалось проверить данные команды.' ), array( 'status' => 400 ) ); }
+        if ( false === $hash ) { return new WP_Error( 'sar_invalid_command', sar_control_text( 'Could not verify command data.', 'Не удалось проверить данные команды.', 'Не вдалося перевірити дані команди.' ), array( 'status' => 400 ) ); }
         $lock = self::acquire();
         if ( is_wp_error( $lock ) ) { return $lock; }
         $table = $wpdb->prefix . 'sar_commands';
@@ -132,12 +132,12 @@ final class SAR_Commands {
         self::$context = array( 'request' => $request, 'stored' => null, 'replayed' => false, 'failed' => false, 'hint' => '', 'rollback' => array(), 'after' => array() );
         try {
             if ( SAR_Access::suspended( $user ) ) {
-                return new WP_Error( 'sar_access_suspended', sar_control_text( 'Access to SAR suspended.', 'Доступ к SAR приостановлен.' ), array( 'status' => 403 ) );
+                return new WP_Error( 'sar_access_suspended', sar_control_text( 'Access to SAR suspended.', 'Доступ к SAR приостановлен.', 'Доступ до SAR призупинено.' ), array( 'status' => 403 ) );
             }
             $allowed = call_user_func( $handler['permission_callback'], $request );
             if ( is_wp_error( $allowed ) ) { return $allowed; }
             if ( false === $allowed || null === $allowed ) {
-                return new WP_Error( 'rest_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.' ), array( 'status' => 403 ) );
+                return new WP_Error( 'rest_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.', 'Недостатньо прав.' ), array( 'status' => 403 ) );
             }
             if ( '' !== $key ) {
                 $stored = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE user_id=%d AND request_key=%s", $user, $key ), ARRAY_A );
@@ -186,9 +186,9 @@ final class SAR_Commands {
     }
 
     public static function key_conflict() {
-        return new WP_Error( 'sar_key_conflict', sar_control_text( 'Key already used for another command.', 'Этот ключ уже использован для другой команды.' ), array( 'status' => 409 ) );
+        return new WP_Error( 'sar_key_conflict', sar_control_text( 'Key already used for another command.', 'Этот ключ уже использован для другой команды.', 'Цей ключ уже використано для іншої команди.' ), array( 'status' => 409 ) );
     }
     private static function database_error() {
-        return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save command.', 'Не удалось сохранить команду.' ), array( 'status' => 500 ) );
+        return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save command.', 'Не удалось сохранить команду.', 'Не вдалося зберегти команду.' ), array( 'status' => 500 ) );
     }
 }

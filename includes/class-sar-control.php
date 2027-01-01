@@ -121,16 +121,16 @@ final class SAR_Control {
             $user_id, 'system-administrator', 'global', ''
         ) );
         if ( false === $result ) {
-            return new WP_Error( 'sar_database_error', sar_control_text( 'Could not initialize access.', 'Не удалось настроить доступ.' ), array( 'status' => 500 ) );
+            return new WP_Error( 'sar_database_error', sar_control_text( 'Could not initialize access.', 'Не удалось настроить доступ.', 'Не вдалося налаштувати доступ.' ), array( 'status' => 500 ) );
         }
         if ( 0 === $result ) {
-            return new WP_Error( 'sar_already_initialized', sar_control_text( 'Access already initialized.', 'Начальный доступ уже настроен.' ), array( 'status' => 409 ) );
+            return new WP_Error( 'sar_already_initialized', sar_control_text( 'Access already initialized.', 'Начальный доступ уже настроен.', 'Початковий доступ уже налаштовано.' ), array( 'status' => 409 ) );
         }
         if ( ! $wpdb->insert( $wpdb->prefix . 'sar_audit', array(
             'id' => wp_generate_uuid4(), 'actor_id' => $user_id, 'action' => 'roles.bootstrap',
             'entity_id' => (string) $user_id, 'created_at' => current_time( 'mysql', true ),
         ) ) ) {
-            return new WP_Error( 'sar_database_error', sar_control_text( 'Could not log initial access.', 'Не удалось записать начальный доступ в журнал.' ), array( 'status' => 500 ) );
+            return new WP_Error( 'sar_database_error', sar_control_text( 'Could not log initial access.', 'Не удалось записать начальный доступ в журнал.', 'Не вдалося записати початковий доступ у журнал.' ), array( 'status' => 500 ) );
         }
         return rest_ensure_response( array( 'initialized' => true ) );
     }

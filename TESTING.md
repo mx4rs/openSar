@@ -24,3 +24,11 @@ The searcher check used WordPress user context via WP-CLI. The administrator use
 - Exercise restricted files, backup restoration, session revocation, every scope, role and mobile layout. Simulate loss of connectivity during group return.
 - Повторите обе установки на Linux с MySQL и MariaDB, минимальными версиями и рабочим кешем. Проверьте параллельные изменения и повтор команды после смены прав.
 - Проверьте закрытые вложения, восстановление копий, отзыв сессий, все роли и области, мобильные экраны и потерю связи при возвращении группы.
+
+## 0.1.14 · Interface languages / Языки интерфейса
+
+WordPress Studio 7.2, PHP 8.4, SQLite. Clean installation and dashboard replacement of active 0.1.13 passed. All 27 installed files matched the ZIP on both sites. The upgrade preserved the existing search, report, region, bindings, WordPress capabilities and plugin settings. Reactivation retained the selected language.
+
+English was the default with Russian WordPress profiles. The browser test covered all three languages, profile settings and mobile selection at 375 CSS pixels. Navigation was rendered with simulated role responses for all 10 roles in all three languages. The administrator used a browser. The searcher was checked separately using WordPress user context. Invalid language and missing nonce returned HTTP 400 and 403 respectively. Run `python scripts/test_languages.py` for translation gate regression cases.
+
+На чистом сайте проверены установка и повторная активация. На втором сайте выполнена замена активной версии 0.1.13 с сохранением данных и прав. На обоих сайтах все 27 файлов совпали с ZIP. Проверены три языка, личные настройки и мобильное меню при ширине 375 пикселей. Для проверки меню 10 ролей использовались имитации ответов API. Администратор проверен в браузере, поисковик — отдельно в контексте WordPress. Полный цикл работы каждой роли на физических устройствах не проверялся.

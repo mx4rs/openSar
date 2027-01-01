@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-labelledby="title">
+  <title id="title">OpenSAR — Search and Rescue</title>
+  <defs>
+    <linearGradient id="sky">
+      <stop stop-color="#08172e"/><stop offset="1" stop-color="#084949"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#90d5d5" stroke-opacity=".13"/>
+    </pattern>
+    <path id="ridge" d="M400 260C610 255 576 107 736 119S870 12 998 40S1168 119 1260 15"/>
+    <g id="band" fill="none" stroke="#73d9c4" stroke-width="1.6">
+      <use href="#ridge"/><use href="#ridge" y="15"/><use href="#ridge" y="30"/><use href="#ridge" y="45"/>
+    </g>
+  </defs>
+  <rect width="1200" height="240" rx="20" fill="url(#sky)"/>
+  <rect width="1200" height="240" rx="20" fill="url(#grid)"/>
+  <g opacity=".22">
+    <use href="#band" y="-120"/><use href="#band" y="-60"/><use href="#band"/><use href="#band" y="60"/><use href="#band" y="120"/><use href="#band" y="180"/>
+  </g>
+  <g transform="translate(128 120)" fill="none">
+    <circle r="65" stroke="#57e5c4" stroke-width="3"/>
+    <path d="M0-78V-55M0 55V78M-78 0H-55M55 0H78" stroke="#fff" stroke-width="4"/>
+    <path d="M31-44L12 10-32 44-12-10Z" fill="#66efd2"/>
+    <path d="M31-44L12 10 0 0-12-10Z" fill="#fff"/>
+    <circle r="6" fill="#0c2538"/>
+  </g>
+  <g font-family="Verdana,Arial,sans-serif" fill="#fff">
+    <text x="238" y="137" font-size="94" font-weight="700" letter-spacing="-4">Open<tspan fill="#63ebce">SAR</tspan></text>
+    <text x="244" y="182" font-size="20" font-weight="bold" letter-spacing="5">SEARCH AND RESCUE</text>
+  </g>
+  <path d="M712 195C768 176 736 125 817 133S855 201 938 155 955 81 1080 66" fill="none" stroke="#ffca7c" stroke-dasharray="6 10" stroke-linecap="round" stroke-width="4"/>
+  <g fill="#ffca7c" stroke="#092434" stroke-width="4"><circle cx="712" cy="195" r="10"/><circle cx="817" cy="133" r="9"/><circle cx="938" cy="155" r="9"/><circle cx="1080" cy="66" r="11"/></g>
+  <circle cx="1080" cy="66" r="22" fill="none" stroke="#ffca7c" stroke-width="2"/>
+</svg>

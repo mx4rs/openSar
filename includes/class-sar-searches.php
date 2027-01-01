@@ -78,11 +78,11 @@ final class SAR_Searches {
         $numbered = $created && $wpdb->update( $searches, array( 'number' => $number ), array( 'id' => $id ) );
         $history = $numbered && $wpdb->insert( $wpdb->prefix . 'sar_application_history', array(
             'id' => wp_generate_uuid4(), 'application_id' => $application_id, 'status' => 'CONVERTED_TO_SEARCH',
-            'previous_status' => $application['status'], 'comment' => sar_control_text( 'Search created ', 'Создан поиск ' ) . $number, 'actor_id' => $actor, 'created_at' => $now,
+            'previous_status' => $application['status'], 'comment' => sar_control_text( 'Search created ', 'Создан поиск ', 'Пошук створено ' ) . $number, 'actor_id' => $actor, 'created_at' => $now,
         ) );
         $timeline = $history && $wpdb->insert( $wpdb->prefix . 'sar_timeline', array(
             'id' => wp_generate_uuid4(), 'search_id' => $id, 'actor_id' => $actor,
-            'event_type' => 'search.created', 'message' => sar_control_text( 'Search created ', 'Создан поиск ' ) . $number, 'created_at' => $now,
+            'event_type' => 'search.created', 'message' => sar_control_text( 'Search created ', 'Создан поиск ', 'Пошук створено ' ) . $number, 'created_at' => $now,
         ) );
         $audit = $timeline && $wpdb->insert( $wpdb->prefix . 'sar_audit', array(
             'id' => wp_generate_uuid4(), 'actor_id' => $actor, 'action' => 'applications.convert', 'entity_id' => $id, 'created_at' => $now,
@@ -121,7 +121,7 @@ final class SAR_Searches {
             if ( 'region' === $scope && SAR_Permissions::matches( $binding, 'searches.read', array( 'region' => $binding['scope_id'] ) ) ) { $regions[] = $binding['scope_id']; }
             if ( 'search' === $scope && SAR_Permissions::matches( $binding, 'searches.read', array( 'search' => $binding['scope_id'] ) ) ) { $search_ids[] = $binding['scope_id']; }
         }
-        if ( ! $global && ! $regions && ! $search_ids ) { return new WP_Error( 'sar_forbidden', sar_control_text( 'Search access denied.', 'Нет доступа к поискам.' ), array( 'status' => 403 ) ); }
+        if ( ! $global && ! $regions && ! $search_ids ) { return new WP_Error( 'sar_forbidden', sar_control_text( 'Search access denied.', 'Нет доступа к поискам.', 'Немає доступу до пошуків.' ), array( 'status' => 403 ) ); }
         $table = $wpdb->prefix . 'sar_searches';
         $sql = "SELECT id, application_id, number, region_id, status, created_at FROM {$table}";
         $conditions = array(); $args = array();
@@ -145,7 +145,7 @@ final class SAR_Searches {
         return null === $rows ? self::db_error() : rest_ensure_response( $rows );
     }
 
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Search or report not found.', 'Поиск или заявка не найдены.' ), array( 'status' => 404 ) ); }
-    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Report updated. Refresh page.', 'Заявка изменена. Обновите страницу.' ), array( 'status' => 409 ) ); }
-    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Search or report not found.', 'Поиск или заявка не найдены.', 'Пошук або заявку не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Report updated. Refresh page.', 'Заявка изменена. Обновите страницу.', 'Заявку змінено. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
+    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.', 'Не вдалося зберегти дані.' ), array( 'status' => 500 ) ); }
 }

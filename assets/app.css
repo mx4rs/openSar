@@ -23,3 +23,12 @@ body{background:var(--sar-canvas);color:var(--sar-ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:700px){.mobile-nav-primary{transform:translateY(-12px)}}
 @media(max-width:700px){.mobile-nav{grid-template-rows:minmax(0,1fr)}}
+
+.sar-language{display:grid;gap:8px;margin:12px 0;min-width:0}
+.sar-language label{display:grid;gap:6px;color:inherit;font-size:.88rem}
+.sar-language select,.sar-language button{box-sizing:border-box;width:100%;min-height:42px;padding:8px 10px;border:1px solid #a6c2bf;border-radius:9px;font:inherit}
+.sar-language select{color:#12373c;background:#fff}
+.sar-language button{background:#d3f4ea;color:#12373c;cursor:pointer;font-weight:600}
+.sar-language button:hover{background:#b4ecdd}
+.account:has(.sar-language){flex-wrap:wrap}
+.sheet-content .sar-language{margin:12px}

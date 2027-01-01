@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SAR Control
  * Description: OpenSAR — private workspace for volunteer search and rescue teams.
- * Version: 0.1.13
+ * Version: 0.1.14
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Text Domain: sar-control
@@ -11,18 +11,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SAR_CONTROL_VERSION', '0.1.13' );
+define( 'SAR_CONTROL_VERSION', '0.1.14' );
 define( 'SAR_CONTROL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SAR_CONTROL_URL', plugin_dir_url( __FILE__ ) );
 
-function sar_control_russian() {
-    return 'ru' === strtolower( substr( get_user_locale(), 0, 2 ) );
-}
-
-function sar_control_text( $english, $russian ) {
-    return sar_control_russian() ? $russian : $english;
-}
-
+require_once SAR_CONTROL_PATH . 'includes/class-sar-language.php';
 require_once SAR_CONTROL_PATH . 'includes/class-sar-permissions.php';
 require_once SAR_CONTROL_PATH . 'includes/class-sar-commands.php';
 require_once SAR_CONTROL_PATH . 'includes/class-sar-access.php';

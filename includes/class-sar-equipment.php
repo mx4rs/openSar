@@ -144,11 +144,11 @@ final class SAR_Equipment {
     }
     private static function event( $search, $action, $entity, $now ) {
         global $wpdb;
-        return $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search, 'actor_id' => get_current_user_id(), 'event_type' => $action, 'message' => sar_control_text( 'Equipment transaction', 'Операция с оборудованием' ), 'created_at' => $now ) ) && self::audit( $action, $entity, $now );
+        return $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search, 'actor_id' => get_current_user_id(), 'event_type' => $action, 'message' => sar_control_text( 'Equipment transaction', 'Операция с оборудованием', 'Операція з обладнанням' ), 'created_at' => $now ) ) && self::audit( $action, $entity, $now );
     }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Loan not found.', 'Выдача не найдена.' ), array( 'status' => 404 ) ); }
-    private static function invalid() { return new WP_Error( 'sar_invalid', sar_control_text( 'Check equipment data.', 'Проверьте данные оборудования.' ), array( 'status' => 400 ) ); }
-    private static function forbidden() { return new WP_Error( 'sar_forbidden', sar_control_text( 'Equipment access denied.', 'Нет доступа к оборудованию.' ), array( 'status' => 403 ) ); }
-    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Equipment unavailable or operation already completed.', 'Оборудование недоступно или операция уже выполнена.' ), array( 'status' => 409 ) ); }
-    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save operation.', 'Не удалось сохранить операцию.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Loan not found.', 'Выдача не найдена.', 'Запис про видачу не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid', sar_control_text( 'Check equipment data.', 'Проверьте данные оборудования.', 'Перевірте дані обладнання.' ), array( 'status' => 400 ) ); }
+    private static function forbidden() { return new WP_Error( 'sar_forbidden', sar_control_text( 'Equipment access denied.', 'Нет доступа к оборудованию.', 'Немає доступу до обладнання.' ), array( 'status' => 403 ) ); }
+    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Equipment unavailable or operation already completed.', 'Оборудование недоступно или операция уже выполнена.', 'Обладнання недоступне або операцію вже виконано.' ), array( 'status' => 409 ) ); }
+    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save operation.', 'Не удалось сохранить операцию.', 'Не вдалося зберегти операцію.' ), array( 'status' => 500 ) ); }
 }

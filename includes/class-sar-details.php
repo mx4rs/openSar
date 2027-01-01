@@ -88,7 +88,7 @@ final class SAR_Details {
         if ( is_wp_error( $row ) ) { return $row; }
         $table = $wpdb->prefix . 'sar_application_details';
         $details = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE application_id = %s", $row['id'] ), ARRAY_A );
-        if ( ! $details ) { return new WP_Error( 'sar_details_missing', sar_control_text( 'Report details unavailable.', 'Подробности заявки недоступны.' ), array( 'status' => 500 ) ); }
+        if ( ! $details ) { return new WP_Error( 'sar_details_missing', sar_control_text( 'Report details unavailable.', 'Подробности заявки недоступны.', 'Подробиці заявки недоступні.' ), array( 'status' => 500 ) ); }
         $row['missing_age'] = null === $details['missing_age'] ? null : (int) $details['missing_age'];
         $row['details_revision'] = (int) $details['revision'];
         $scope = array( 'region' => $row['region_id'] );
@@ -110,7 +110,7 @@ final class SAR_Details {
         global $wpdb;
         $row = self::authorized( $request['id'], 'applications.manage' );
         if ( is_wp_error( $row ) ) { return $row; }
-        if ( ! SAR_Permissions::allows( get_current_user_id(), 'searches.sensitive.read', array( 'region' => $row['region_id'] ) ) ) { return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.' ), array( 'status' => 403 ) ); }
+        if ( ! SAR_Permissions::allows( get_current_user_id(), 'searches.sensitive.read', array( 'region' => $row['region_id'] ) ) ) { return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.', 'Недостатньо прав.' ), array( 'status' => 403 ) ); }
         if ( $replay = SAR_Commands::replay( $request ) ) { return $replay; }
         $revision = (int) $request->get_param( 'details_revision' );
         $missing = sanitize_text_field( (string) $request->get_param( 'missing_name' ) );
@@ -123,14 +123,14 @@ final class SAR_Details {
         if ( false === SAR_Commands::begin() ) { return self::error(); }
         $changed = $wpdb->update( $wpdb->prefix . 'sar_application_details', array_merge( $details, array( 'revision' => $revision + 1 ) ), array( 'application_id' => $row['id'], 'revision' => $revision ) );
         if ( false === $changed ) { SAR_Commands::rollback(); return self::error(); }
-        if ( 1 !== $changed ) { SAR_Commands::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Record changed. Refresh page.', 'Карточка изменена. Обновите страницу.' ), array( 'status' => 409 ) ); }
+        if ( 1 !== $changed ) { SAR_Commands::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Record changed. Refresh page.', 'Карточка изменена. Обновите страницу.', 'Картку змінено. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
         $updated = $wpdb->update( $wpdb->prefix . 'sar_applications', array( 'missing_name' => $missing, 'applicant_name' => $applicant, 'applicant_phone' => $phone, 'circumstances' => $circumstances ), array( 'id' => $row['id'] ) );
         $audit = false !== $updated && $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => get_current_user_id(), 'action' => 'applications.update', 'entity_id' => $row['id'], 'created_at' => current_time( 'mysql', true ) ) );
         if ( ! $audit || false === SAR_Commands::commit() ) { SAR_Commands::rollback(); return self::error(); }
         return rest_ensure_response( array( 'id' => $row['id'], 'details_revision' => $revision + 1 ) );
     }
 
-    private static function invalid() { return new WP_Error( 'sar_invalid_details', sar_control_text( 'Check report details.', 'Проверьте сведения заявки.' ), array( 'status' => 400 ) ); }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Report not found.', 'Заявка не найдена.' ), array( 'status' => 404 ) ); }
-    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save report.', 'Не удалось сохранить заявку.' ), array( 'status' => 500 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid_details', sar_control_text( 'Check report details.', 'Проверьте сведения заявки.', 'Перевірте відомості заявки.' ), array( 'status' => 400 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Report not found.', 'Заявка не найдена.', 'Заявку не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save report.', 'Не удалось сохранить заявку.', 'Не вдалося зберегти заявку.' ), array( 'status' => 500 ) ); }
 }

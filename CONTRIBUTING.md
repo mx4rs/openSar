@@ -17,3 +17,9 @@ git diff --cached --check
 For releases, review the allowlist, inspect all changed files for sensitive data, repeat [both installation tests](TESTING.md), tag the version and attach only `dist/sar-control.zip` to the release. Enable private vulnerability reporting before publication.
 
 Перед выпуском проверьте перечень поставки и изменения на чувствительные данные. Повторите [обе установки](TESTING.md), создайте тег версии и приложите к релизу только `dist/sar-control.zip`. До публикации включите приватные сообщения об уязвимостях.
+
+## Interface languages / Языки интерфейса
+
+Follow [AGENTS.md](AGENTS.md). Ship every interface change in English, Russian and Ukrainian together. Run `python scripts/check_languages.py` and test the affected screens for every role in all three languages.
+
+Каждое изменение интерфейса выпускается сразу на английском, русском и украинском языках. Запустите проверку переводов и проверьте затронутые экраны во всех ролях на каждом языке.

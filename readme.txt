@@ -1,7 +1,7 @@
 === OpenSAR — SAR Control ===
 Requires at least: 6.6
 Requires PHP: 8.1
-Stable tag: 0.1.13
+Stable tag: 0.1.14
 License: GPL-2.0-or-later
 Text Domain: sar-control
 
@@ -13,6 +13,11 @@ Activate SAR Control and assign the first administrator from its dashboard menu.
 Активируйте SAR Control и назначьте первого администратора в меню плагина.
 
 == Changelog ==
+= 0.1.14 =
+* English by default. Each user can choose English, Russian or Ukrainian in OpenSAR.
+* По умолчанию английский. Каждый пользователь выбирает английский, русский или украинский язык.
+* Типова мова — англійська. Кожен користувач може вибрати англійську, російську або українську мову.
+
 = 0.1.13 =
 * English and Russian interfaces, bootstrap request fix, private response headers and plain permalink support.
 * Английский и русский интерфейсы, исправления настройки доступа, заголовков и простых ссылок.

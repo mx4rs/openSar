@@ -1,11 +1,13 @@
 from pathlib import Path
+import sys
 import tempfile, hashlib, subprocess, zipfile, re, os, stat
 
 root = Path(__file__).resolve().parents[1]
 os.chdir(root)
+subprocess.run([sys.executable, 'scripts/check_languages.py'], check=True)
 slug = 'sar-control'
 modules = """access admin-ui administration applications calls commands control
-details equipment files information interface notifications operations
+details equipment files information interface language notifications operations
 orientations permissions personnel searches staff""".split()
 files = ['sar-control.php', 'readme.txt', 'LICENSE']
 files += [f'includes/class-sar-{name}.php' for name in modules]

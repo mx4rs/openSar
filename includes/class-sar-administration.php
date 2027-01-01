@@ -54,7 +54,7 @@ final class SAR_Administration {
         $type = $request->get_param( 'type' );
         $query = $request->get_param( 'q' );
         if ( ! in_array( $type, array( 'region', 'search', 'task' ), true ) || ! is_string( $query ) || ( mb_strlen( trim( $query ) ) < 2 && ! ctype_digit( trim( $query ) ) ) || mb_strlen( $query ) > 100 ) {
-            return new WP_Error( 'sar_invalid_query', sar_control_text( 'Select scope and enter a name of at least 2 characters or a number.', 'Выберите область и введите название от 2 символов или номер.' ), array( 'status' => 400 ) );
+            return new WP_Error( 'sar_invalid_query', sar_control_text( 'Select scope and enter a name of at least 2 characters or a number.', 'Выберите область и введите название от 2 символов или номер.', 'Виберіть область і введіть назву від 2 символів або номер.' ), array( 'status' => 400 ) );
         }
         $like = '%' . $wpdb->esc_like( trim( $query ) ) . '%';
         if ( 'region' === $type ) {
@@ -76,7 +76,7 @@ final class SAR_Administration {
         $args = array( 'number' => 50, 'offset' => ( $page - 1 ) * 50, 'orderby' => 'ID', 'order' => 'ASC' );
         $query = $request->get_param( 'q' );
         if ( null !== $query ) {
-            if ( ! is_string( $query ) || mb_strlen( trim( $query ) ) < 2 || mb_strlen( $query ) > 100 ) { return new WP_Error( 'sar_invalid_query', sar_control_text( 'Enter from 2 to 100 characters.', 'Введите от 2 до 100 символов.' ), array( 'status' => 400 ) ); }
+            if ( ! is_string( $query ) || mb_strlen( trim( $query ) ) < 2 || mb_strlen( $query ) > 100 ) { return new WP_Error( 'sar_invalid_query', sar_control_text( 'Enter from 2 to 100 characters.', 'Введите от 2 до 100 символов.', 'Введіть від 2 до 100 символів.' ), array( 'status' => 400 ) ); }
             $args['search'] = '*' . esc_attr( trim( $query ) ) . '*';
             $args['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
         }
@@ -103,7 +103,7 @@ final class SAR_Administration {
             $sql = "SELECT id, code, name FROM {$table} WHERE id IN (" . implode( ',', array_fill( 0, count( $ids ), '%s' ) ) . ') ORDER BY name';
             $rows = $wpdb->get_results( $wpdb->prepare( $sql, $ids ), ARRAY_A );
         }
-        return null === $rows ? new WP_Error( 'sar_database_error', sar_control_text( 'Could not load regions.', 'Не удалось получить регионы.' ), array( 'status' => 500 ) ) : rest_ensure_response( $rows );
+        return null === $rows ? new WP_Error( 'sar_database_error', sar_control_text( 'Could not load regions.', 'Не удалось получить регионы.', 'Не вдалося завантажити регіони.' ), array( 'status' => 500 ) ) : rest_ensure_response( $rows );
     }
 
     public static function create_region( $request ) {
@@ -112,7 +112,7 @@ final class SAR_Administration {
         $code = sanitize_key( (string) $request->get_param( 'code' ) );
         $name = sanitize_text_field( (string) $request->get_param( 'name' ) );
         if ( ! $code || ! $name || strlen( $code ) > 50 || mb_strlen( $name ) > 200 ) {
-            return new WP_Error( 'sar_invalid_region', sar_control_text( 'Enter region code and name.', 'Укажите код и название региона.' ), array( 'status' => 400 ) );
+            return new WP_Error( 'sar_invalid_region', sar_control_text( 'Enter region code and name.', 'Укажите код и название региона.', 'Вкажіть код і назву регіону.' ), array( 'status' => 400 ) );
         }
         $id = wp_generate_uuid4();
         if ( false === SAR_Commands::begin() ) { return self::db_error(); }
@@ -128,7 +128,7 @@ final class SAR_Administration {
         if ( null !== $request->get_param( 'page' ) ) {
             $page = max( 1, min( 10000, (int) $request->get_param( 'page' ) ) );
             $query = trim( (string) $request->get_param( 'q' ) );
-            if ( mb_strlen( $query ) > 100 ) { return new WP_Error( 'sar_invalid_query', sar_control_text( 'Search must not exceed 100 characters.', 'Поиск не должен превышать 100 символов.' ), array( 'status' => 400 ) ); }
+            if ( mb_strlen( $query ) > 100 ) { return new WP_Error( 'sar_invalid_query', sar_control_text( 'Search must not exceed 100 characters.', 'Поиск не должен превышать 100 символов.', 'Пошуковий запит не повинен перевищувати 100 символів.' ), array( 'status' => 400 ) ); }
             $where = '1=1';
             $params = array();
             if ( '' !== $query ) {
@@ -167,10 +167,10 @@ final class SAR_Administration {
         $scope_id = sanitize_text_field( (string) $request->get_param( 'scope_id' ) );
         $user = get_user_by( 'id', $user_id );
         if ( ! $user || ! in_array( $scope, array( 'global', 'region', 'search', 'task' ), true ) || ( 'global' === $scope ? '' !== $scope_id : ! wp_is_uuid( $scope_id ) ) ) {
-            return new WP_Error( 'sar_invalid_binding', sar_control_text( 'Invalid user or scope.', 'Некорректный пользователь или область действия.' ), array( 'status' => 400 ) );
+            return new WP_Error( 'sar_invalid_binding', sar_control_text( 'Invalid user or scope.', 'Некорректный пользователь или область действия.', 'Некоректний користувач або область дії.' ), array( 'status' => 400 ) );
         }
         if ( ! self::may_manage_role( $role ) || ( 'system-administrator' === $role && 'global' !== $scope ) ) {
-            return new WP_Error( 'sar_forbidden', sar_control_text( 'Cannot assign this role.', 'Нельзя назначить эту роль.' ), array( 'status' => 403 ) );
+            return new WP_Error( 'sar_forbidden', sar_control_text( 'Cannot assign this role.', 'Нельзя назначить эту роль.', 'Не можна призначити цю роль.' ), array( 'status' => 403 ) );
         }
         if ( $replay = SAR_Commands::replay( $request ) ) { return $replay; }
         $scope_tables = array( 'region' => 'sar_regions', 'search' => 'sar_searches', 'task' => 'sar_tasks' );
@@ -178,11 +178,11 @@ final class SAR_Administration {
             // The table suffix comes exclusively from the fixed map, never from the request.
             $table = $wpdb->prefix . $scope_tables[ $scope ];
             if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE id = %s", $scope_id ) ) ) {
-                return new WP_Error( 'sar_invalid_scope', sar_control_text( 'Scope not found.', 'Область доступа не найдена.' ), array( 'status' => 400 ) );
+                return new WP_Error( 'sar_invalid_scope', sar_control_text( 'Scope not found.', 'Область доступа не найдена.', 'Область доступу не знайдено.' ), array( 'status' => 400 ) );
             }
         }
         if ( ! SAR_Access::begin() ) { return self::db_error(); }
-        if ( ! self::manage_roles() || ! self::may_manage_role( $role ) ) { SAR_Commands::rollback(); return new WP_Error( 'sar_forbidden', sar_control_text( 'Permissions changed. Refresh page.', 'Полномочия изменились. Обновите страницу.' ), array( 'status' => 403 ) ); }
+        if ( ! self::manage_roles() || ! self::may_manage_role( $role ) ) { SAR_Commands::rollback(); return new WP_Error( 'sar_forbidden', sar_control_text( 'Permissions changed. Refresh page.', 'Полномочия изменились. Обновите страницу.', 'Повноваження змінилися. Оновіть сторінку.' ), array( 'status' => 403 ) ); }
         $ok = $wpdb->insert( $wpdb->prefix . 'sar_role_bindings', array( 'user_id' => $user_id, 'role_code' => $role, 'scope_type' => $scope, 'scope_id' => $scope_id ) );
         $id = (int) $wpdb->insert_id;
         $audit = $ok && self::audit( 'roles.grant', (string) $id );
@@ -201,16 +201,16 @@ final class SAR_Administration {
         $role = SAR_Commands::authorization_hint( $request );
         if ( $role && self::may_manage_role( $role ) && ( $replay = SAR_Commands::replay( $request ) ) ) { return $replay; }
         $binding = $wpdb->get_row( $wpdb->prepare( "SELECT id, user_id, role_code, scope_type FROM {$table} WHERE id = %d", (int) $request['id'] ), ARRAY_A );
-        if ( ! $binding ) { return new WP_Error( 'sar_not_found', sar_control_text( 'Assignment not found.', 'Назначение не найдено.' ), array( 'status' => 404 ) ); }
+        if ( ! $binding ) { return new WP_Error( 'sar_not_found', sar_control_text( 'Assignment not found.', 'Назначение не найдено.', 'Призначення не знайдено.' ), array( 'status' => 404 ) ); }
         if ( ! self::may_manage_role( $binding['role_code'] ) || ( (int) $binding['user_id'] === get_current_user_id() && 'system-administrator' === $binding['role_code'] && 'global' === $binding['scope_type'] ) ) {
-            return new WP_Error( 'sar_forbidden', sar_control_text( 'Cannot revoke assignment.', 'Нельзя отозвать это назначение.' ), array( 'status' => 403 ) );
+            return new WP_Error( 'sar_forbidden', sar_control_text( 'Cannot revoke assignment.', 'Нельзя отозвать это назначение.', 'Не можна відкликати це призначення.' ), array( 'status' => 403 ) );
         }
         if ( ! SAR_Access::begin() ) { return self::db_error(); }
         $binding = $wpdb->get_row( $wpdb->prepare( "SELECT id,user_id,role_code,scope_type FROM {$table} WHERE id = %d", (int) $request['id'] ), ARRAY_A );
-        if ( ! $binding || ! self::may_manage_role( $binding['role_code'] ) ) { SAR_Commands::rollback(); return new WP_Error( 'sar_forbidden', sar_control_text( 'Assignment changed or unavailable.', 'Назначение изменено или недоступно.' ), array( 'status' => 409 ) ); }
+        if ( ! $binding || ! self::may_manage_role( $binding['role_code'] ) ) { SAR_Commands::rollback(); return new WP_Error( 'sar_forbidden', sar_control_text( 'Assignment changed or unavailable.', 'Назначение изменено или недоступно.', 'Призначення змінено або недоступне.' ), array( 'status' => 409 ) ); }
         if ( 'system-administrator' === $binding['role_code'] && 'global' === $binding['scope_type'] && SAR_Access::is_last_admin( $binding['user_id'] ) ) {
             SAR_Commands::rollback();
-            return new WP_Error( 'sar_last_admin', sar_control_text( 'Cannot revoke the last active administrator role for SAR.', 'Нельзя отозвать роль последнего действующего администратора SAR.' ), array( 'status' => 409 ) );
+            return new WP_Error( 'sar_last_admin', sar_control_text( 'Cannot revoke the last active administrator role for SAR.', 'Нельзя отозвать роль последнего действующего администратора SAR.', 'Не можна відкликати роль останнього активного адміністратора SAR.' ), array( 'status' => 409 ) );
         }
         SAR_Commands::set_authorization_hint( $binding['role_code'] );
         $deleted = $wpdb->delete( $table, array( 'id' => (int) $binding['id'] ) );
@@ -224,5 +224,5 @@ final class SAR_Administration {
         return $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => get_current_user_id(), 'action' => $action, 'entity_id' => $entity_id, 'created_at' => current_time( 'mysql', true ) ) );
     }
 
-    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.' ), array( 'status' => 500 ) ); }
+    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.', 'Не вдалося зберегти дані.' ), array( 'status' => 500 ) ); }
 }

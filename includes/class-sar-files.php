@@ -58,7 +58,7 @@ final class SAR_Files {
         if ( ! is_file( $source ) || is_link( $source ) || ! is_readable( $source ) ) { return self::invalid(); }
         $size = filesize( $source );
         $limit = max( 1, min( 10, (int) get_option( 'sar_upload_max_mib', 10 ) ) );
-        if ( ! $size || $size > $limit * 1048576 ) { return new WP_Error( 'sar_file_size', sprintf( sar_control_text( 'File size must be from 1 byte to %d MiB.', 'Размер файла должен быть от 1 байта до %d МиБ.' ), $limit ), array( 'status' => 413 ) ); }
+        if ( ! $size || $size > $limit * 1048576 ) { return new WP_Error( 'sar_file_size', sprintf( sar_control_text( 'File size must be from 1 byte to %d MiB.', 'Размер файла должен быть от 1 байта до %d МиБ.', 'Розмір файлу має бути від 1 байта до %d МіБ.' ), $limit ), array( 'status' => 413 ) ); }
         $name = sanitize_file_name( wp_basename( $filename ) );
         $ext = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
         if ( ! $name || strlen( $name ) > 255 || ! function_exists( 'finfo_open' ) ) { return self::invalid(); }
@@ -95,7 +95,7 @@ final class SAR_Files {
         if ( is_wp_error( $search ) ) { return $search; }
         if ( ! in_array( $access_level, array( 'restricted', 'team' ), true ) ) { return self::invalid(); }
         $root = self::root();
-        if ( ! $root ) { return new WP_Error( 'sar_storage_unavailable', sar_control_text( 'Private storage not configured.', 'Закрытое хранилище не настроено.' ), array( 'status' => 503 ) ); }
+        if ( ! $root ) { return new WP_Error( 'sar_storage_unavailable', sar_control_text( 'Private storage not configured.', 'Закрытое хранилище не настроено.', 'Закрите сховище не налаштовано.' ), array( 'status' => 503 ) ); }
         $file = self::inspect( $source, $filename );
         if ( is_wp_error( $file ) ) { return $file; }
         $id = wp_generate_uuid4(); $destination = $root . DIRECTORY_SEPARATOR . $id;
@@ -112,7 +112,7 @@ final class SAR_Files {
         if ( false === SAR_Commands::begin() ) { @unlink( $destination ); return self::error(); }
         $now = current_time( 'mysql', true ); $actor = get_current_user_id();
         $row = $wpdb->insert( $wpdb->prefix . 'sar_files', array( 'id' => $id, 'search_id' => $search['id'], 'original_name' => $file['name'], 'mime' => $file['mime'], 'access_level' => $access_level, 'byte_size' => $copied, 'sha256' => $digest, 'created_by' => $actor, 'created_at' => $now ) );
-        $timeline = $row && $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search['id'], 'actor_id' => $actor, 'event_type' => 'files.upload', 'message' => sar_control_text( 'File added', 'Добавлен файл' ), 'created_at' => $now ) );
+        $timeline = $row && $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search['id'], 'actor_id' => $actor, 'event_type' => 'files.upload', 'message' => sar_control_text( 'File added', 'Добавлен файл', 'Додано файл' ), 'created_at' => $now ) );
         if ( ! $timeline || ! self::audit( 'files.upload', $id ) || false === SAR_Commands::commit() ) { SAR_Commands::rollback(); @unlink( $destination ); return self::error(); }
         return new WP_REST_Response( array( 'id' => $id, 'name' => $file['name'], 'media_type' => $file['mime'], 'access_level' => $access_level, 'byte_size' => $copied, 'sha256' => $digest, 'created_at' => $now ), 201 );
     }
@@ -139,7 +139,7 @@ final class SAR_Files {
         if ( 'team' !== $file['access_level'] && ! SAR_Permissions::allows( get_current_user_id(), 'searches.sensitive.read', array( 'search' => $search['id'], 'region' => $search['region_id'] ) ) ) { return self::not_found(); }
         if ( 'preview' === $action && ! in_array( $file['mime'], array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' ), true ) ) { return self::not_found(); }
         $root = self::root();
-        if ( ! $root ) { return new WP_Error( 'sar_storage_unavailable', sar_control_text( 'Private storage not configured.', 'Закрытое хранилище не настроено.' ), array( 'status' => 503 ) ); }
+        if ( ! $root ) { return new WP_Error( 'sar_storage_unavailable', sar_control_text( 'Private storage not configured.', 'Закрытое хранилище не настроено.', 'Закрите сховище не налаштовано.' ), array( 'status' => 503 ) ); }
         $path = $root . DIRECTORY_SEPARATOR . $file['id'];
         if ( ! is_file( $path ) || is_link( $path ) || ! is_readable( $path ) ) { return self::not_found(); }
         return $file;
@@ -173,7 +173,7 @@ final class SAR_Files {
         global $wpdb;
         return $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => get_current_user_id(), 'action' => $action, 'entity_id' => $id, 'created_at' => current_time( 'mysql', true ) ) );
     }
-    private static function invalid() { return new WP_Error( 'sar_invalid_file', sar_control_text( 'Unsupported or corrupt file.', 'Файл не поддерживается или повреждён.' ), array( 'status' => 400 ) ); }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'File not found.', 'Файл не найден.' ), array( 'status' => 404 ) ); }
-    private static function error() { return new WP_Error( 'sar_file_error', sar_control_text( 'Could not save file.', 'Не удалось сохранить файл.' ), array( 'status' => 500 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid_file', sar_control_text( 'Unsupported or corrupt file.', 'Файл не поддерживается или повреждён.', 'Файл не підтримується або пошкоджений.' ), array( 'status' => 400 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'File not found.', 'Файл не найден.', 'Файл не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function error() { return new WP_Error( 'sar_file_error', sar_control_text( 'Could not save file.', 'Не удалось сохранить файл.', 'Не вдалося зберегти файл.' ), array( 'status' => 500 ) ); }
 }

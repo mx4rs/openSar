@@ -118,7 +118,7 @@ final class SAR_Information {
         if ( false === SAR_Commands::begin() ) { return self::db_error(); }
         $updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}sar_leads SET status = %s, revision = revision + 1 WHERE id = %s AND revision = %d", $status, $lead['id'], (int) $revision ) );
         if ( false === $updated ) { SAR_Commands::rollback(); return self::db_error(); }
-        if ( 0 === $updated ) { SAR_Commands::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Information changed. Refresh page.', 'Сведения изменены. Обновите страницу.' ), array( 'status' => 409 ) ); }
+        if ( 0 === $updated ) { SAR_Commands::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Information changed. Refresh page.', 'Сведения изменены. Обновите страницу.', 'Відомості змінено. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
         $record = self::record( $lead['id'], $lead['search_id'], 'lead.status.' . $status, sanitize_textarea_field( $note ), get_current_user_id(), current_time( 'mysql', true ) );
         if ( ! $record || false === SAR_Commands::commit() ) { SAR_Commands::rollback(); return self::db_error(); }
         return rest_ensure_response( self::find( $lead['id'] ) );
@@ -136,10 +136,10 @@ final class SAR_Information {
     private static function record( $lead_id, $search_id, $action, $note, $actor, $now ) {
         global $wpdb;
         return $wpdb->insert( $wpdb->prefix . 'sar_lead_actions', array( 'id' => wp_generate_uuid4(), 'lead_id' => $lead_id, 'action' => $action, 'note' => $note, 'actor_id' => $actor, 'created_at' => $now ) )
-            && $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search_id, 'actor_id' => $actor, 'event_type' => $action, 'message' => sar_control_text( 'Witness details updated', 'Обновлены сведения свидетеля' ), 'created_at' => $now ) )
+            && $wpdb->insert( $wpdb->prefix . 'sar_timeline', array( 'id' => wp_generate_uuid4(), 'search_id' => $search_id, 'actor_id' => $actor, 'event_type' => $action, 'message' => sar_control_text( 'Witness details updated', 'Обновлены сведения свидетеля', 'Оновлено відомості свідка' ), 'created_at' => $now ) )
             && $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => $actor, 'action' => $action, 'entity_id' => $lead_id, 'created_at' => $now ) );
     }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Information not found.', 'Сведения не найдены.' ), array( 'status' => 404 ) ); }
-    private static function invalid() { return new WP_Error( 'sar_invalid', sar_control_text( 'Check information.', 'Проверьте данные сведений.' ), array( 'status' => 400 ) ); }
-    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Information not found.', 'Сведения не найдены.', 'Відомостей не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid', sar_control_text( 'Check information.', 'Проверьте данные сведений.', 'Перевірте відомості.' ), array( 'status' => 400 ) ); }
+    private static function db_error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.', 'Не вдалося зберегти дані.' ), array( 'status' => 500 ) ); }
 }

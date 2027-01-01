@@ -146,9 +146,9 @@ final class SAR_Calls {
         global $wpdb;
         return $wpdb->insert( $wpdb->prefix . 'sar_audit', array( 'id' => wp_generate_uuid4(), 'actor_id' => get_current_user_id(), 'action' => $action, 'entity_id' => $id, 'created_at' => current_time( 'mysql', true ) ) );
     }
-    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Report or call not found.', 'Заявка или звонок не найдены.' ), array( 'status' => 404 ) ); }
-    private static function forbidden() { return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.' ), array( 'status' => 403 ) ); }
-    private static function invalid() { return new WP_Error( 'sar_invalid_input', sar_control_text( 'Check call details.', 'Проверьте данные звонка.' ), array( 'status' => 400 ) ); }
-    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Call changed. Refresh page.', 'Звонок изменён. Обновите страницу.' ), array( 'status' => 409 ) ); }
-    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.' ), array( 'status' => 500 ) ); }
+    private static function not_found() { return new WP_Error( 'sar_not_found', sar_control_text( 'Report or call not found.', 'Заявка или звонок не найдены.', 'Заявку або дзвінок не знайдено.' ), array( 'status' => 404 ) ); }
+    private static function forbidden() { return new WP_Error( 'sar_forbidden', sar_control_text( 'Insufficient permissions.', 'Недостаточно прав.', 'Недостатньо прав.' ), array( 'status' => 403 ) ); }
+    private static function invalid() { return new WP_Error( 'sar_invalid_input', sar_control_text( 'Check call details.', 'Проверьте данные звонка.', 'Перевірте дані дзвінка.' ), array( 'status' => 400 ) ); }
+    private static function conflict() { return new WP_Error( 'sar_conflict', sar_control_text( 'Call changed. Refresh page.', 'Звонок изменён. Обновите страницу.', 'Дзвінок змінено. Оновіть сторінку.' ), array( 'status' => 409 ) ); }
+    private static function error() { return new WP_Error( 'sar_database_error', sar_control_text( 'Could not save data.', 'Не удалось сохранить данные.', 'Не вдалося зберегти дані.' ), array( 'status' => 500 ) ); }
 }
