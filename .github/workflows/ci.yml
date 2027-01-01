@@ -1,0 +1,97 @@
+name: OpenSAR CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opensar-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: PHP ${{ matrix.php }} · translations, permissions and ZIP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, fileinfo, sodium, pdo_sqlite
+          coverage: none
+      - name: Check tracked code and run regression tests
+        run: |
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          git ls-files -z '*.js' | xargs -0 -n1 node --check
+          python3 scripts/test_languages.py
+          php scripts/permissions.php
+          for test in scripts/vault.php scripts/privacy.php; do
+            if [[ -f "$test" ]]; then php "$test"; fi
+          done
+      - name: Validate translations, manifest, ZIP paths and extracted hashes
+        run: python3 scripts/build.py
+
+  wordpress:
+    name: WordPress ${{ matrix.wp }} · ${{ matrix.db }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        wp: ['6.6', 'latest']
+        db: ['mysql:8.4', 'mariadb:10.11']
+    services:
+      db:
+        image: ${{ matrix.db }}
+        env:
+          MYSQL_DATABASE: opensar_ci
+          MYSQL_USER: opensar_ci
+          MYSQL_PASSWORD: ci-${{ github.run_id }}
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports:
+          - 3306/tcp
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring, fileinfo, zip, sodium
+          tools: wp-cli
+          coverage: none
+      - name: Install ZIP and exercise the plugin on disposable WordPress
+        env:
+          WP_VERSION: ${{ matrix.wp }}
+          DB_PORT: ${{ job.services.db.ports[3306] }}
+          DB_PASS: ci-${{ github.run_id }}
+          OPENSAR_CI: '1'
+        run: |
+          python3 scripts/build.py
+          cd "$(mktemp -d)"
+          wp core download --version="$WP_VERSION"
+          for attempt in {1..30}; do
+            if php -r 'mysqli_report(MYSQLI_REPORT_OFF); exit(@mysqli_connect("127.0.0.1","opensar_ci",getenv("DB_PASS"),"opensar_ci",(int)getenv("DB_PORT")) ? 0 : 1);'; then break; fi
+            sleep 2
+          done
+          wp config create --dbname=opensar_ci --dbuser=opensar_ci --dbpass="$DB_PASS" --dbhost="127.0.0.1:$DB_PORT" --dbprefix=drill_ --skip-salts
+          wp core install --url=http://opensar.invalid --title=OpenSAR --admin_user=coordinator --admin_email=ci@example.invalid --admin_password="$(openssl rand -hex 24)" --skip-email
+          wp core version
+          wp eval 'global $wpdb; echo $wpdb->get_var("SELECT VERSION()");'
+          wp plugin install "$GITHUB_WORKSPACE/dist/sar-control.zip" --activate
+          wp eval-file "$GITHUB_WORKSPACE/scripts/wordpress-smoke.php" --user=coordinator
+          wp plugin deactivate sar-control
+          wp plugin activate sar-control
+          wp plugin is-active sar-control
+          wp eval-file "$GITHUB_WORKSPACE/scripts/wordpress-smoke.php" --user=coordinator
