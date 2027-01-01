@@ -8,7 +8,7 @@ subprocess.run([sys.executable, 'scripts/check_languages.py'], check=True)
 slug = 'sar-control'
 modules = """access admin-ui administration applications calls commands control
 details equipment files information interface language notifications operations
-orientations permissions personnel searches staff""".split()
+orientations permissions personnel searches staff security vault retention""".split()
 files = ['sar-control.php', 'readme.txt', 'LICENSE', 'languages/kk.json']
 files += [f'includes/class-sar-{name}.php' for name in modules]
 files += [f'assets/{name}.{ext}' for name in ['admin', 'app'] for ext in ['js', 'css']]

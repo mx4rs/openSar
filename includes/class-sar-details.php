@@ -70,6 +70,8 @@ final class SAR_Details {
 
     public static function insert( $id, $details ) {
         global $wpdb;
+        $details = SAR_Vault::details( $details, $id, true );
+        if ( ! $details ) { return false; }
         return $wpdb->insert( $wpdb->prefix . 'sar_application_details', array_merge( $details, array( 'application_id' => $id, 'revision' => 1 ) ) );
     }
 
@@ -98,6 +100,8 @@ final class SAR_Details {
         );
         if ( SAR_Permissions::allows( get_current_user_id(), 'searches.sensitive.read', array( 'region' => $row['region_id'] ) ) ) {
             $row['last_seen_at'] = $details['last_seen_at']; $row['last_known_location'] = $details['last_known_location'];
+            $details = SAR_Vault::details( $details, $row['id'], false );
+            if ( ! $details ) { return self::error(); }
             foreach ( array_keys( self::schemas() ) as $section ) { $row[ $section ] = json_decode( $details[ $section ], true ); }
         } else {
             unset( $row['applicant_name'], $row['circumstances'] );
@@ -121,6 +125,9 @@ final class SAR_Details {
         $details = self::validate( $request );
         if ( is_wp_error( $details ) ) { return $details; }
         if ( false === SAR_Commands::begin() ) { return self::error(); }
+        $old = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}sar_application_details WHERE application_id=%s", $row['id'] ), ARRAY_A );
+        $details = SAR_Vault::details( $details, $row['id'], true );
+        if ( ! $details || ! $old || ! SAR_Vault::details( $old, $row['id'], false ) ) { SAR_Commands::rollback(); return self::error(); }
         $changed = $wpdb->update( $wpdb->prefix . 'sar_application_details', array_merge( $details, array( 'revision' => $revision + 1 ) ), array( 'application_id' => $row['id'], 'revision' => $revision ) );
         if ( false === $changed ) { SAR_Commands::rollback(); return self::error(); }
         if ( 1 !== $changed ) { SAR_Commands::rollback(); return new WP_Error( 'sar_conflict', sar_control_text( 'Record changed. Refresh page.', 'Карточка изменена. Обновите страницу.', 'Картку змінено. Оновіть сторінку.' ), array( 'status' => 409 ) ); }

@@ -20,3 +20,19 @@ foreach ( $cases as $index => list( $role, $action, $scope, $expected ) ) {
     }
 }
 echo count( $cases ) . " permission checks passed\n";
+$checks = 0;
+foreach ( SAR_Permissions::templates() as $name => $actions ) {
+    foreach ( array( 'region', 'search', 'task' ) as $type ) {
+        $binding = array( 'role_code' => $name, 'scope_type' => $type, 'scope_id' => 'demo' );
+        foreach ( array_unique( array_merge( $actions, array( 'roles.manage', 'files.manage', 'searches.read', 'applications.manage', '*' ) ) ) as $action ) {
+            $allowed = in_array( '*', $actions, true ) || in_array( $action, $actions, true );
+            foreach ( array( array( $type => 'demo' ), array( $type => 'other' ), array(), array( 'other' => 'demo' ) ) as $i => $scope ) {
+                if ( SAR_Permissions::matches( $binding, $action, $scope ) !== ( 0 === $i && $allowed ) ) {
+                    throw new RuntimeException( 'Scope regression ' . $name . ' ' . $type . ' ' . $action );
+                }
+                ++$checks;
+            }
+        }
+    }
+}
+echo $checks . " additional scope checks passed\n";

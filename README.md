@@ -68,3 +68,7 @@ Upload the new ZIP over the active copy and verify both versions before choosing
 The plugin uses same-origin WordPress REST routes under `sar-control/v1`. PHP modules in `includes/` enforce permissions and handle writes. The browser workspace and administration assets live in `assets/`. No separate application server or JavaScript build is required.
 
 [GPL-2.0-or-later](LICENSE). Contributions are welcome, especially independent database testing, accessibility reviews and feedback from synthetic drills.
+
+## Local 0.2.0 preview
+
+Synthetic testing only. The published download above remains the prior release. See [storage and recovery](SECURITY.md) and [verification](TESTING.md). The Security Center requires both WordPress settings access and a global SAR administrator assignment. Storage protection is partial and opt-in.

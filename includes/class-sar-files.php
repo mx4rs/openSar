@@ -54,6 +54,32 @@ final class SAR_Files {
 
     public static function storage_status() { return false !== self::root(); }
 
+    // Atomic replacement in the same directory. Retrying after a crash is safe.
+    public static function rotate_file( $file, $version ) {
+        $root = self::root();
+        if ( ! $root || ! wp_is_uuid( $file['id'] ) || ! $version || $version !== SAR_Vault::version() ) { return false; }
+        $path = $root . DIRECTORY_SEPARATOR . $file['id'];
+        if ( is_link( $path ) || ! is_file( $path ) || filesize( $path ) > 15000000 ) { return false; }
+        $raw = @file_get_contents( $path );
+        $plain = SAR_Vault::open( $raw, 'file:' . $file['id'] );
+        if ( false === $plain || strlen( $plain ) !== (int) $file['byte_size'] || ! hash_equals( $file['sha256'], hash( 'sha256', $plain ) ) ) { return false; }
+        if ( str_starts_with( $raw, "SAR1:{$version}:" ) ) { return true; }
+        unset( $raw );
+        $next = SAR_Vault::seal( $plain, 'file:' . $file['id'] );
+        if ( false === $next ) { return false; }
+        $tmp = $path . '.' . bin2hex( random_bytes( 12 ) ) . '.tmp';
+        $stream = @fopen( $tmp, 'xb' );
+        if ( ! $stream ) { return false; }
+        try {
+            if ( ! @chmod( $tmp, 0600 ) || strlen( $next ) !== fwrite( $stream, $next ) || ! fflush( $stream ) ) { return false; }
+            if ( ! fclose( $stream ) || ! hash_equals( hash( 'sha256', $next ), (string) @hash_file( 'sha256', $tmp ) ) ) { return false; }
+            return @rename( $tmp, $path );
+        } finally {
+            if ( is_resource( $stream ) ) { fclose( $stream ); }
+            if ( is_file( $tmp ) ) { @unlink( $tmp ); }
+        }
+    }
+
     private static function inspect( $source, $filename ) {
         if ( ! is_file( $source ) || is_link( $source ) || ! is_readable( $source ) ) { return self::invalid(); }
         $size = filesize( $source );
@@ -104,9 +130,14 @@ final class SAR_Files {
             if ( $input ) { fclose( $input ); } if ( $output ) { fclose( $output ); @unlink( $destination ); }
             return self::error();
         }
-        @chmod( $destination, 0600 );
-        $copied = stream_copy_to_stream( $input, $output ); fclose( $input ); fclose( $output );
-        $digest = hash_file( 'sha256', $destination );
+        if ( ! @chmod( $destination, 0600 ) ) { fclose( $input ); fclose( $output ); @unlink( $destination ); return self::error(); }
+        $plain = stream_get_contents( $input, $file['size'] + 1 );
+        fclose( $input );
+        $payload = SAR_Vault::seal( $plain, 'file:' . $id );
+        $ok = false !== $payload && strlen( $payload ) === fwrite( $output, $payload );
+        if ( ! fclose( $output ) || ! $ok ) { @unlink( $destination ); return self::error(); }
+        $copied = strlen( $plain );
+        $digest = hash( 'sha256', $plain );
         if ( $copied !== $file['size'] || ! $digest ) { @unlink( $destination ); return self::error(); }
         SAR_Commands::on_rollback( static function () use ( $destination ) { @unlink( $destination ); } );
         if ( false === SAR_Commands::begin() ) { @unlink( $destination ); return self::error(); }
@@ -159,13 +190,15 @@ final class SAR_Files {
         $file = self::readable( $match[1], $match[2] );
         if ( is_wp_error( $file ) ) { status_header( 404 ); return true; }
         $root = self::root(); $path = $root . DIRECTORY_SEPARATOR . $file['id'];
+        $plain = SAR_Vault::open( @file_get_contents( $path, false, null, 0, 15000000 ), 'file:' . $file['id'] );
+        if ( false === $plain || strlen( $plain ) !== (int) $file['byte_size'] || ! hash_equals( $file['sha256'], hash( 'sha256', $plain ) ) ) { status_header( 503 ); return true; }
         $server->send_header( 'Content-Type', $file['mime'] );
         $server->send_header( 'Content-Length', (string) $file['byte_size'] );
         $server->send_header( 'Content-Disposition', ( 'preview' === $match[2] ? 'inline' : 'attachment' ) . "; filename=\"attachment\"; filename*=UTF-8''" . rawurlencode( $file['original_name'] ) );
         $server->send_header( 'X-Content-Type-Options', 'nosniff' );
         $server->send_header( 'Content-Security-Policy', "default-src 'none'; sandbox" );
         $server->send_header( 'Cache-Control', 'private, no-store, max-age=0' );
-        readfile( $path );
+        echo $plain;
         return true;
     }
 

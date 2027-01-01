@@ -314,7 +314,32 @@
     "Scope removed or unavailable": "Қолданылу аясы жойылған немесе қолжетімсіз",
     "Enter up to 100 characters.": "100 таңбаға дейін енгізіңіз.",
     "Staff member not found.": "Қызметкер табылмады.",
-    "Could not load staff.": "Қызметкерлерді жүктеу мүмкін болмады."
+    "Could not load staff.": "Қызметкерлерді жүктеу мүмкін болмады.",
+    "Applicant contacts cleared": "Өтініш берушілердің байланыс деректері тазартылды",
+    "Days since last history entry for closed reports without a search. Zero disables cleanup.": "Іздеу басталмаған жабық өтініштер тарихындағы соңғы жазбадан бері өткен күндер. Нөл тазалауды өшіреді.",
+    "%d eligible. Only applicant name, phone and applicant section are cleared. Copies in other fields, logs and backups remain.": "Талапқа сай өтініштер саны — %d. Тек өтініш берушінің аты-жөні, телефоны және оның бөлімі тазаланады. Басқа өрістердегі, журналдардағы және сақтық көшірмелердегі деректер қалады.",
+    "Backup verified": "Сақтық көшірме тексерілді",
+    "Erase up to 20 contacts": "20-ға дейінгі байланыс деректерін өшіру",
+    "Session locked. Sign in again.": "Сеанс бұғатталды. Қайта кіріңіз.",
+    "Storage unavailable. Check keys and database.": "Қойма қолжетімсіз. Кілттер мен дерекқорды тексеріңіз.",
+    "Security Center": "Қауіпсіздік орталығы",
+    "HTTPS detected for this request. Check redirects.": "Сұрау HTTPS арқылы жіберілді. Қайта бағыттауды тексеріңіз.",
+    "HTTP detected. Enable HTTPS.": "HTTP анықталды. HTTPS қосыңыз.",
+    "Audit query failed. Check database access.": "Журналды оқу мүмкін болмады. Дерекқорға кіруді тексеріңіз.",
+    "Database audit table readable. Verify log integrity and transaction support.": "Дерекқордағы журнал қолжетімді. Журналдың тұтастығын және транзакцияларды қолдауды тексеріңіз.",
+    "Directory writable. Check public aliases.": "Қалтаға жазуға болады. Жалпыға қолжетімді балама мекенжайларды тексеріңіз.",
+    "Private directory unavailable. Configure SAR_CONTROL_PRIVATE_DIR.": "Жабық қалта қолжетімсіз. SAR_CONTROL_PRIVATE_DIR параметрін баптаңыз.",
+    "MFA and backups unverified. Test a second factor and restore a separate copy.": "MFA және сақтық көшірмелер тексерілмеді. Екінші факторды және жеке көшірмені қалпына келтіруді сынаңыз.",
+    "Idle lock ends this WordPress session. Unsaved input may be lost. Zero disables each option.": "Әрекетсіздік кезінде WordPress сеансы аяқталады. Сақталмаған деректер жоғалуы мүмкін. Нөл тиісті мүмкіндікті өшіреді.",
+    "Plain storage. Review key setup before enabling partial encryption.": "Деректер ашық сақталады. Ішінара шифрлауды қоспас бұрын кілттерді баптау тәртібін оқыңыз.",
+    "Only structured sections, replay bodies and file contents are protected after migration. Keep all keys.": "Көшіруден кейін тек сауалнама бөлімдері, пәрмен жауаптары және файлдардың мазмұны қорғалады. Барлық кілттерді сақтаңыз.",
+    "Database batch scan complete. Test recovery.": "Дерекқорды тексеру аяқталды. Қалпына келтіруді сынаңыз.",
+    "Back up first. Repeat batches until complete.": "Алдымен сақтық көшірме жасаңыз. Өңдеуді аяқталғанша қайталаңыз.",
+    "Idle minutes": "Әрекетсіздік уақыты (минут)",
+    "Draft lifetime in minutes": "Нобайларды сақтау мерзімі (минут)",
+    "Save limits": "Шектеулерді сақтау",
+    "End my other WordPress sessions": "Басқа WordPress сеанстарымды аяқтау",
+    "Encrypt next batch": "Келесі топтаманы шифрлау"
   },
   "app": {
     "Server online": "Серверге қосылды",
@@ -611,7 +636,8 @@
     "Open information draft": "Мәліметтер нобайын ашу",
     "Open result draft": "Нәтиже нобайын ашу",
     "Your assignments changed. Data hidden. Sign in again to refresh access.": "Тағайындауларыңыз өзгерді. Деректер жасырылды. Қол жеткізу құқығын жаңарту үшін қайта кіріңіз.",
-    "Access changed or session expired. Sign in again.": "Қол жеткізу құқығы өзгерді немесе сеанс аяқталды. Қайта кіріңіз."
+    "Access changed or session expired. Sign in again.": "Қол жеткізу құқығы өзгерді немесе сеанс аяқталды. Қайта кіріңіз.",
+    "Session locked. Sign in again.": "Сеанс бұғатталды. Қайта кіріңіз."
   },
   "admin": {
     "Matching scope": "Сәйкес қол жеткізу аясы",
